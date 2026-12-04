@@ -23,19 +23,25 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Runs the app's on-phone receipt reading (same photo preparation, same ML Kit model)
- * on every .jpg in the app's external files dir "ocr/", and writes what it read to a .json
- * beside it. Used to tune the bill parser against real bills without putting them in the repo.
+ * on every bill in test-bills/ (packed into the test app's assets), and writes what it read
+ * to files/ocr/<name>.json in the app's private storage (read back with adb run-as). Used to tune the bill parser against real bills without putting them in the repo.
  */
 @RunWith(AndroidJUnit4.class)
 public class OcrDumpTest {
     @Test
     public void dumpWords() throws Exception {
         Context ctx = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        File dir = ctx.getExternalFilesDir("ocr");
-        File[] imgs = dir == null ? null : dir.listFiles((d, n) -> n.toLowerCase().endsWith(".jpg"));
-        if (imgs == null) return;
+        android.content.res.AssetManager am = InstrumentationRegistry.getInstrumentation().getContext().getAssets();
+        File dir = new File(ctx.getFilesDir(), "ocr");
+        dir.mkdirs();
         TextRecognizer rec = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-        for (File f : imgs) {
+        for (String name : am.list("")) {
+            if (!name.toLowerCase().endsWith(".jpg")) continue;
+            File f = new File(dir, name);
+            try (java.io.InputStream in = am.open(name); FileOutputStream os = new FileOutputStream(f)) {
+                byte[] buf = new byte[65536]; int n;
+                while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+            }
             Bitmap bmp = ReceiptReader.prepare(ctx, Uri.fromFile(f));
             Text text = Tasks.await(rec.process(InputImage.fromBitmap(bmp, 0)));
             String json = ReceiptReader.wordsJson(text, bmp.getWidth(), bmp.getHeight());

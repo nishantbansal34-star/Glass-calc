@@ -33,11 +33,10 @@ jobs:
           script: |
             adb install -r app/build/outputs/apk/debug/app-debug.apk
             adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-            adb shell mkdir -p /sdcard/Android/data/com.nishant.nrrlcalc/files/ocr
-            for f in test-bills/*.jpg; do adb push "$f" /sdcard/Android/data/com.nishant.nrrlcalc/files/ocr/; done
             adb shell am instrument -w -e class com.nishant.nrrlcalc.OcrDumpTest com.nishant.nrrlcalc.test/androidx.test.runner.AndroidJUnitRunner
             mkdir -p ocr-out
-            adb pull /sdcard/Android/data/com.nishant.nrrlcalc/files/ocr/ ocr-out/
+            for f in test-bills/*.jpg; do n=$(basename "$f"); adb exec-out run-as com.nishant.nrrlcalc cat "files/ocr/$n.json" > "ocr-out/$n.json"; done
+            ls -l ocr-out
       - uses: actions/upload-artifact@v4
         with:
           name: ocr-out
