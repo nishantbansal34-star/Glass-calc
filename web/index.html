@@ -92,6 +92,9 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .num{white-space:nowrap}
 .live{font-family:"Sora",sans-serif;font-size:30px;font-weight:400;line-height:1.15;color:var(--gold-a);font-variant-numeric:tabular-nums;white-space:nowrap;min-height:35px;margin-top:2px}
 .live small{font-size:.62em;color:var(--ink-3);margin-right:6px}
+.live-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:100%}
+.cnt{font-family:"Figtree",sans-serif;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;padding:3px 9px;border-radius:999px;border:1px solid var(--edge-soft);background:var(--glass);font-variant-numeric:tabular-nums}
+.cnt b{color:var(--gold);font-weight:700}
 .sub.editable{cursor:pointer}
 .sub.editable:hover{background:var(--glass)}
 .main{font-family:"Sora",sans-serif;font-weight:300;font-size:52px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:normal;overflow-wrap:normal;max-width:100%;cursor:text;user-select:none;-webkit-user-select:none}
@@ -225,6 +228,42 @@ button.r:active{background:var(--glass)}
 .empty{color:var(--ink-2);font-size:14px;text-align:center;padding:24px 0}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;z-index:9;padding:10px 16px;border-radius:16px;font-size:14px;font-weight:600;transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.h-item .hc{font-size:11.5px;color:var(--ink-3);margin-right:8px;font-family:"Figtree",sans-serif;font-weight:600}
+
+/* receipt scanner */
+.scan-body{overflow-y:auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+.scan-lead{margin:0;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.scan-lead b{color:var(--ink)}
+.scan-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px;border-radius:20px;font-weight:600;font-size:14px;border:1px solid var(--edge-soft);background:var(--glass)}
+.big-btn svg{width:28px;height:28px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.big-btn.gold{background:linear-gradient(155deg,var(--gold-a),var(--gold) 45%,var(--gold-b));color:var(--gold-ink);border-color:transparent;flex-direction:row;justify-content:center;padding:14px}
+.key-in{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--edge-soft);background:rgba(0,0,0,.4);color:var(--ink);font:500 14px "Figtree",sans-serif;-webkit-user-select:text;user-select:text;outline:none}
+.key-in:focus{border-color:rgba(228,185,92,.55)}
+.link{color:var(--gold);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.small-acts{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small-acts .txt-btn{font-size:12px;padding:6px 10px}
+.busy{display:flex;flex-direction:column;align-items:center;gap:14px;padding:34px 0;color:var(--ink-2);font-size:14px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(228,185,92,.2);border-top-color:var(--gold);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{padding:12px 14px;border-radius:14px;background:rgba(255,122,138,.1);border:1px solid rgba(255,122,138,.3);color:#FFC2CA;font-size:13.5px;line-height:1.4}
+.lines{display:flex;flex-direction:column;gap:2px}
+.ln{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:12px;text-align:left}
+.ln:active{background:var(--glass)}
+.ln .tick{flex:0 0 20px;height:20px;border-radius:7px;border:1.5px solid var(--edge);display:grid;place-items:center}
+.ln.on .tick{background:var(--gold);border-color:var(--gold)}
+.ln .tick svg{width:13px;height:13px;stroke:var(--gold-ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.ln.on .tick svg{opacity:1}
+.ln .nm{flex:1;min-width:0;font-size:13.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ln .nm small{display:block;font-size:11.5px;color:var(--ink-3)}
+.ln .nm small.warn{color:#FFB86B}
+.ln .amt{font-family:"Sora",sans-serif;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ln:not(.on) .nm,.ln:not(.on) .amt{opacity:.38;text-decoration:line-through}
+.ln.unsure .amt{color:#FFB86B}
+.sum{border-radius:16px;padding:10px 14px;background:rgba(0,0,0,.35);border:1px solid var(--edge-soft);display:flex;flex-direction:column;gap:3px}
+.sum .r b.ok{color:var(--good)}.sum .r b.bad{color:var(--bad)}
+.scan-note{font-size:12px;color:var(--ink-3);line-height:1.4}
+#scanScrim .sheet{max-height:88%}
 
 @media (max-height:680px){
   .main{font-size:44px}.main.m2{font-size:38px}.main.m3{font-size:32px}.main.m4{font-size:27px}.main.m5{font-size:23px}.main.m6{font-size:20px}
@@ -262,6 +301,9 @@ button.r:active{background:var(--glass)}
   <header class="top">
     <div class="brand"><b>NRRL</b><span>Glass Calc</span></div>
     <div class="top-actions">
+      <button class="icon-btn glass" id="scanBtn" aria-label="Scan a receipt">
+        <svg viewBox="0 0 24 24"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      </button>
       <button class="icon-btn glass" id="copyBtn" aria-label="Copy result">
         <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M15 9V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h2"/></svg>
       </button>
@@ -328,6 +370,15 @@ button.r:active{background:var(--glass)}
       </div>
     </div>
     <div class="hist" id="hist"></div>
+  </div>
+</div>
+<div class="scrim" id="scanScrim" hidden>
+  <div class="sheet glass" role="dialog" aria-label="Scan a receipt">
+    <div class="sheet-head">
+      <h2>Scan receipt</h2>
+      <div class="acts"><button class="txt-btn" id="closeScan">Close</button></div>
+    </div>
+    <div class="scan-body" id="scanBody"></div>
   </div>
 </div>
 <div class="toast glass" id="toast"></div>
@@ -536,6 +587,10 @@ function fitMain(){
   screen.scrollTop = screen.scrollHeight;  // keep the live total in view
 }
 
+/* how many figures are in a sum (every number typed counts once) */
+const countFigures = s => (String(s||"").match(/\d*\.?\d+|\d+\./g)||[]).length;
+const figLabel = n => `<b>${n}</b> ${n===1?"figure":"figures"}`;
+
 function renderCalc(){
   const hasOp = /[+−×÷%]/.test(S.expr.replace(/^−/,""));
   const val = evaluate(S.expr);
@@ -545,14 +600,15 @@ function renderCalc(){
       <div class="sub editable" data-editprev="1" title="Tap to edit">${exprHTML(S.prev, null)} =</div>
       <div class="main" data-scrub="1"><span class="num">${fmt(val)}</span></div>
       <div class="words">${words}</div>
-      <div class="hint-line">Tap the sum above to fix it</div></div>`;
+      <div class="hint-line">${countFigures(S.prev)>1 ? `<span class="cnt">${figLabel(countFigures(S.prev))}</span> &nbsp;` : ""}Tap the sum above to fix it</div></div>`;
   }else{
     const {c} = getTarget();
     const main = S.expr ? exprHTML(S.expr, c) : '<span class="caret"></span><span class="ch">0</span>';
     const total = hasOp && val!=null ? `<small>=</small>${fmt(val)}` : "";
+    const n = countFigures(S.expr);
     screen.innerHTML = `<div class="calc-view">
       <div class="main" data-scrub="1">${main}</div>
-      <div class="live">${total}</div>
+      <div class="live-row">${n>1 ? `<span class="cnt">${figLabel(n)}</span>` : "<span></span>"}<div class="live">${total}</div></div>
       <div class="words">${words}</div></div>`;
   }
   fitMain();
@@ -874,6 +930,7 @@ screen.addEventListener("click", e=>{
 
 document.addEventListener("keydown", e=>{
   if(!$("scrim").hidden){ if(e.key==="Escape") closeHist(); return; }
+  if(!$("scanScrim").hidden){ if(e.key==="Escape") closeScan(); return; }
   if(e.target.closest && e.target.closest(".arrow")) return;
   if(e.key==="ArrowLeft"){ e.preventDefault(); moveCursor(-1); return; }
   if(e.key==="ArrowRight"){ e.preventDefault(); moveCursor(1); return; }
@@ -906,11 +963,15 @@ $("copyBtn").addEventListener("click", ()=>{
 function renderHist(){
   const h = $("hist");
   h.innerHTML = S.hist.length
-    ? S.hist.map((x,i)=>`<button class="h-item" data-h="${i}"><small>${exprHTML(x.e,null)} =</small><b>${fmt(x.v)}</b></button>`).join("")
+    ? S.hist.map((x,i)=>`<button class="h-item" data-h="${i}"><small>${exprHTML(x.e,null)} =</small><span class="hc">${countFigures(x.e)} figures</span><b>${fmt(x.v)}</b></button>`).join("")
     : `<div class="empty">Sums you finish with = show up here.</div>`;
 }
 function closeHist(){ $("scrim").hidden = true; }
-window.__nrrlBack = function(){ if(!$("scrim").hidden){ closeHist(); return true; } return false; };
+window.__nrrlBack = function(){
+  if(!$("scanScrim").hidden){ closeScan(); return true; }
+  if(!$("scrim").hidden){ closeHist(); return true; }
+  return false;
+};
 $("histBtn").addEventListener("click", ()=>{ renderHist(); $("scrim").hidden = false; });
 $("closeHist").addEventListener("click", closeHist);
 $("scrim").addEventListener("click", e=>{ if(e.target.id==="scrim") closeHist(); });
@@ -920,6 +981,133 @@ $("hist").addEventListener("click", e=>{
   const x = S.hist[+b.dataset.h];
   S.mode = "calc"; S.prev = x.e; S.expr = toExpr(x.v); S.cur = null; S.done = true;
   closeHist(); render();
+});
+
+/* ---------- receipt scanner ----------
+   The photo is read by Claude (native side, ReceiptReader.java) with the user's own API key.
+   Every line comes back as a tickable row; ticked rows go into Calc as a + b + c. */
+const SC = { view:"start", result:null, on:[], error:"", code:"" };
+const inApp = () => !!(window.NRRL && NRRL.scan);
+const hasKey = () => { try{ return !!NRRL.hasKey(); }catch(e){ return false; } };
+const esc = t => String(t==null?"":t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ICON_CAM = '<svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>';
+const ICON_PIC = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.8"/><path d="M20 15.5l-4.5-4.5L6 20"/></svg>';
+const TICK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function scanTotal(){
+  const L = (SC.result && SC.result.lines) || [];
+  let t = 0, n = 0;
+  L.forEach((l,i)=>{ if(SC.on[i]){ t += Number(l.amount)||0; n++; } });
+  return {t: clean(t), n};
+}
+function renderScan(){
+  const b = $("scanBody");
+  if(!inApp()){
+    b.innerHTML = `<p class="scan-lead">Receipt scanning works in the <b>NRRL Calc Android app</b>: it uses the phone's camera.</p>`;
+    return;
+  }
+  if(SC.view==="key" || (SC.view==="start" && !hasKey())){
+    b.innerHTML = `<p class="scan-lead">The scanner reads handwritten bills with <b>Claude</b>. Paste your Claude API key once. It's saved only on this phone.</p>
+      <p class="scan-lead">Get a key at <a class="link" data-url="https://console.anthropic.com/settings/keys">console.anthropic.com</a> → API keys. Each scan costs about ₹1 from your Anthropic credit.</p>
+      <input class="key-in" id="keyIn" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button class="big-btn gold" id="saveKey">Save key</button>
+      ${hasKey() ? '<div class="small-acts"><button class="txt-btn danger" id="delKey">Remove saved key</button><button class="txt-btn" data-go="start">Back</button></div>' : ""}`;
+    return;
+  }
+  if(SC.view==="reading"){
+    b.innerHTML = `<div class="busy"><div class="spin"></div>Reading the receipt…</div>`;
+    return;
+  }
+  if(SC.view==="error"){
+    b.innerHTML = `<div class="err">${esc(SC.error)}</div>
+      ${SC.code==="key" ? '<button class="big-btn gold" data-go="key">Change API key</button>' : ""}
+      <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Try again</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>`;
+    return;
+  }
+  if(SC.view==="result" && SC.result){
+    const R = SC.result, L = R.lines || [];
+    const rows = L.map((l,i)=>{
+      const q = Number(l.qty), r = Number(l.rate), a = Number(l.amount)||0;
+      let sub = "";
+      if(isFinite(q) && isFinite(r) && l.qty!=null && l.rate!=null){
+        const qr = clean(q*r);
+        sub = Math.abs(qr - a) > 0.5
+          ? `<small class="warn">${fmt(q)} × ${fmt(r)} = ${fmt(qr)}, bill says ${fmt(a)}</small>`
+          : `<small>${fmt(q)} × ${fmt(r)}</small>`;
+      }else if(l.unsure) sub = `<small class="warn">Check this figure</small>`;
+      if(l.unsure && sub && !sub.includes("warn")) sub = sub.replace("<small>", '<small class="warn">Check · ');
+      return `<button class="ln${SC.on[i]?" on":""}${l.unsure?" unsure":""}" data-ln="${i}"><span class="tick">${TICK}</span>
+        <span class="nm">${esc(l.label)||`Line ${i+1}`}${sub}</span><span class="amt">${a<0?"−":""}₹${fmt(Math.abs(a))}</span></button>`;
+    }).join("");
+    const {t, n} = scanTotal();
+    const wt = R.written_total;
+    let check = "";
+    if(wt!=null && isFinite(Number(wt))){
+      const d = clean(Number(wt) - t);
+      check = `<div class="r"><span>Total written on bill</span><b class="${Math.abs(d)<0.5?"ok":"bad"}">${money(Number(wt))}</b></div>
+        <div class="r"><span>${Math.abs(d)<0.5 ? "Matches ✓" : (d>0 ? "Bill is higher by" : "Bill is lower by")}</span><b class="${Math.abs(d)<0.5?"ok":"bad"}">${Math.abs(d)<0.5 ? "" : money(Math.abs(d))}</b></div>`;
+    }
+    b.innerHTML = `${L.length ? `<div class="lines">${rows}</div>` : `<div class="err">No amounts found. Try a clearer, straight photo in good light.</div>`}
+      <div class="sum">
+        <div class="r"><span>Figures</span><b>${n}${n!==L.length?` of ${L.length}`:""}</b></div>
+        <div class="r big"><span>Total</span><b>${money(t)}</b></div>
+        ${check}
+      </div>
+      ${R.note ? `<div class="scan-note">${esc(R.note)}</div>` : ""}
+      <div class="scan-note">Tap a line to leave it out. Figures in orange may be misread, so check them against the bill.</div>
+      <button class="big-btn gold" id="toCalc" ${n?"":"disabled"}>Put ${n} figures in Calc</button>
+      <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Scan another</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>`;
+    return;
+  }
+  b.innerHTML = `<p class="scan-lead">Take a photo of a bill, even a handwritten one. You'll get every line amount, the <b>count</b> and the <b>total</b>, checked against the total written on the bill.</p>
+    <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Take photo</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>
+    <div class="scan-note">Tips: lay the bill flat, fill the frame, avoid shadows.</div>
+    <div class="small-acts"><span></span><button class="txt-btn" data-go="key">API key</button></div>
+    ${SC.result ? '<button class="txt-btn" data-go="result">Show last scan</button>' : ""}`;
+}
+function openScan(){ if(SC.view!=="reading" && SC.view!=="result") SC.view = "start"; renderScan(); $("scanScrim").hidden = false; }
+function closeScan(){ $("scanScrim").hidden = true; if(SC.view==="key") SC.view = "start"; }
+window.__nrrlScan = function(m){
+  if(!m) return;
+  if(m.state==="reading"){ SC.view = "reading"; }
+  else if(m.state==="cancel"){ if(SC.view==="reading") SC.view = SC.result ? "result" : "start"; }
+  else if(m.state==="error"){ SC.view = "error"; SC.error = m.error || "Something went wrong."; SC.code = m.code || ""; buzz(); }
+  else if(m.state==="done"){
+    const lines = ((m.result && m.result.lines) || []).filter(l=>l && isFinite(Number(l.amount)) && Number(l.amount)!==0);
+    SC.result = {lines, written_total: m.result.written_total, note: m.result.note || ""};
+    SC.on = lines.map(()=>true); SC.view = "result"; buzz();
+  }
+  $("scanScrim").hidden = false; renderScan();
+};
+$("scanBtn").addEventListener("click", openScan);
+$("closeScan").addEventListener("click", closeScan);
+$("scanScrim").addEventListener("click", e=>{
+  if(e.target.id==="scanScrim"){ if(SC.view!=="reading") closeScan(); return; }
+  const src = e.target.closest("[data-src]");
+  if(src){ SC.view = "start"; NRRL.scan(src.dataset.src); return; }
+  const go = e.target.closest("[data-go]");
+  if(go){ SC.view = go.dataset.go; renderScan(); if(SC.view==="key"){ const k=$("keyIn"); k && k.focus(); } return; }
+  const url = e.target.closest("[data-url]");
+  if(url){ if(NRRL.openUrl) NRRL.openUrl(url.dataset.url); return; }
+  if(e.target.closest("#saveKey")){
+    const v = ($("keyIn").value||"").trim();
+    if(!/^sk-ant-/.test(v)){ toast("That doesn't look like a Claude API key"); return; }
+    NRRL.setKey(v); $("keyIn").blur(); toast("Key saved on this phone"); SC.view = "start"; renderScan(); return;
+  }
+  if(e.target.closest("#delKey")){ NRRL.setKey(""); toast("Key removed"); SC.view = "key"; renderScan(); return; }
+  const ln = e.target.closest("[data-ln]");
+  if(ln){ const i = +ln.dataset.ln; SC.on[i] = !SC.on[i]; buzz(); renderScan(); return; }
+  if(e.target.closest("#toCalc")){
+    const parts = [];
+    SC.result.lines.forEach((l,i)=>{
+      if(!SC.on[i]) return;
+      const a = clean(Number(l.amount));
+      const t = String(Math.abs(a));
+      parts.push(parts.length ? (a<0 ? "−"+t : "+"+t) : (a<0 ? "−"+t : t));
+    });
+    S.mode = "calc"; S.expr = parts.join(""); S.cur = null; S.prev = ""; S.done = false;
+    closeScan(); render(); toast(parts.length+" figures added");
+  }
 });
 
 render();

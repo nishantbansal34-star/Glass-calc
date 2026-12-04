@@ -15,6 +15,12 @@ Glass Calc is a fast, beautiful calculator made for shop owners and traders in I
 • See the whole sum while you type, with the total underneath
 • Amount in words for bills ("Rupees Thirty Thousand Eighty Two…")
 • History you can copy, reuse or clear
+• Count of figures in every sum, so you know nothing was missed
+
+📷 Receipt scanner
+• Photograph a bill, even a handwritten kachcha bill, and get every line amount, the count and the total
+• Checks the total against the one written on the bill and flags lines where qty × rate doesn't match
+• Reads with Claude AI using your own Anthropic API key
 
 🛍️ Business tools
 • GST: add or remove GST, CGST/SGST or IGST split
@@ -22,7 +28,7 @@ Glass Calc is a fast, beautiful calculator made for shop owners and traders in I
 • Measurement conversions
 
 🔒 Private
-• No internet permission, no ads, no accounts. Your numbers stay on your phone.
+• No ads, no accounts. Your calculations stay on your phone; only receipt photos you choose to scan are sent for reading.
 
 ## Hindi (हिंदी)
 **App name:** Glass Calc: GST और मार्जिन
@@ -34,9 +40,11 @@ Glass Calc दुकानदारों और व्यापारियो�
 • बिल के लिए रकम शब्दों में
 • GST जोड़ें या हटाएँ, CGST/SGST या IGST
 • मार्जिन, डिस्काउंट, अपने रेट से करेंसी, नाप-तौल बदलें
-• इंटरनेट परमिशन नहीं, कोई विज्ञापन नहीं। आपके हिसाब आपके फ़ोन में ही रहते हैं।
+• हर जोड़ में कितने आँकड़े जुड़े, उसकी गिनती
+• बिल स्कैनर: हाथ से लिखे बिल की फ़ोटो लें, हर रकम, गिनती और कुल जोड़ पाएँ
+• कोई विज्ञापन नहीं। आपके हिसाब आपके फ़ोन में ही रहते हैं; सिर्फ़ स्कैन की गई बिल फ़ोटो पढ़ने के लिए भेजी जाती है।
 
 ## Play Console answers
-- **Data safety:** collects or shares data? **No.** Deletion: Clear in history, or uninstall.
+- **Data safety (updated for the receipt scanner):** Data collected: **Photos** (only when the user scans a receipt). Shared with a third party? **Yes**: sent to Anthropic (Claude API) for processing, at the user's request. Purpose: **App functionality**. Encrypted in transit: **Yes**. Optional: **Yes** (the scanner is optional). Processed ephemerally: **Yes**, not stored by the app. Deletion: Clear in history, or uninstall.
 - **Ads:** No. **Target audience:** 18+. **Content rating:** "No" to all → 3+/Everyone.
 - **Financial features:** none. **App access:** no login.

@@ -62,4 +62,6 @@ android {
 dependencies {
     // installs the startup profile below, so the app opens from cold without waiting on the JIT
     implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
+    // FileProvider: hands the camera app a place to save the receipt photo
+    implementation 'androidx.core:core:1.13.1'
 }

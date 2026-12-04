@@ -6,6 +6,11 @@ import android.os.PowerManager;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.provider.MediaStore;
+import androidx.core.content.FileProvider;
+import java.io.File;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -27,12 +32,15 @@ import java.io.InputStream;
 
 /**
  * NRRL Glass Calc: the calculator page runs inside a WebView and is served
- * from the app's own assets, so it works fully offline (no INTERNET permission).
+ * from the app's own assets. The page itself can't reach the internet; only the
+ * receipt scanner (ReceiptReader) talks to Anthropic's API, with the user's own key.
  */
 public class MainActivity extends Activity {
 
     private static final String HOST = "app.nrrl.local";
     private WebView web;
+    private static final int REQ_CAMERA = 41, REQ_GALLERY = 42;
+    private File pendingPhoto;   // where the camera app saves the receipt photo
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,6 +107,8 @@ public class MainActivity extends Activity {
                     android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
         }
         if (savedInstanceState != null) {
+            String pp = savedInstanceState.getString("pendingPhoto");
+            if (pp != null) pendingPhoto = new File(pp);
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl("https://" + HOST + "/index.html");
@@ -118,6 +128,64 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         if (web != null) web.saveState(outState);
+        if (pendingPhoto != null) outState.putString("pendingPhoto", pendingPhoto.getAbsolutePath());
+    }
+
+    /* ---------- receipt scanner ---------- */
+
+    private SharedPreferences prefs() { return getSharedPreferences("scanner", MODE_PRIVATE); }
+
+    private void toPage(String json) {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.__nrrlScan&&window.__nrrlScan(" + json + ")", null);
+        });
+    }
+
+    private void startScan(String source) {
+        try {
+            if ("camera".equals(source)) {
+                File dir = new File(getCacheDir(), "scans");
+                if (!dir.exists()) dir.mkdirs();
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) f.delete();
+                pendingPhoto = new File(dir, "receipt-" + System.currentTimeMillis() + ".jpg");
+                Uri out = FileProvider.getUriForFile(this, "com.nishant.nrrlcalc.files", pendingPhoto);
+                Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                i.putExtra(MediaStore.EXTRA_OUTPUT, out);
+                i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivityForResult(i, REQ_CAMERA);
+            } else {
+                Intent i;
+                if (Build.VERSION.SDK_INT >= 33) {
+                    i = new Intent(MediaStore.ACTION_PICK_IMAGES);   // system photo picker, no permission needed
+                } else {
+                    i = new Intent(Intent.ACTION_GET_CONTENT);
+                    i.setType("image/*");
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                }
+                startActivityForResult(i, REQ_GALLERY);
+            }
+        } catch (Exception e) {
+            toPage("{\"state\":\"error\",\"code\":\"other\",\"error\":\"" +
+                    ("camera".equals(source) ? "No camera app found on this phone." : "Couldn't open your photos.") + "\"}");
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_CAMERA && requestCode != REQ_GALLERY) return;
+        Uri img = null;
+        if (resultCode == RESULT_OK) {
+            if (requestCode == REQ_CAMERA && pendingPhoto != null && pendingPhoto.length() > 0) img = Uri.fromFile(pendingPhoto);
+            else if (requestCode == REQ_GALLERY && data != null) img = data.getData();
+        }
+        if (img == null) { toPage("{\"state\":\"cancel\"}"); return; }
+        String key = prefs().getString("key", "");
+        if (key.isEmpty()) { toPage("{\"state\":\"error\",\"code\":\"key\",\"error\":\"Add your API key first.\"}"); return; }
+        toPage("{\"state\":\"reading\"}");
+        ReceiptReader.read(getApplicationContext(), img, key, this::toPage);
     }
 
     @Override
@@ -170,6 +238,29 @@ public class MainActivity extends Activity {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
             return (pm != null && pm.isPowerSaveMode()) || (am != null && am.isLowRamDevice());
+        }
+
+        /** whether a Claude API key is saved for the receipt scanner */
+        @JavascriptInterface
+        public boolean hasKey() { return !prefs().getString("key", "").isEmpty(); }
+
+        /** saved only in the app's private storage; an empty value removes it */
+        @JavascriptInterface
+        public void setKey(String key) {
+            prefs().edit().putString("key", key == null ? "" : key.trim()).apply();
+        }
+
+        /** "camera" or "gallery"; the result comes back through window.__nrrlScan */
+        @JavascriptInterface
+        public void scan(final String source) { runOnUiThread(() -> startScan(source)); }
+
+        /** opens an https link (the Anthropic console) in the browser */
+        @JavascriptInterface
+        public void openUrl(final String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            runOnUiThread(() -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+            });
         }
 
         @JavascriptInterface
