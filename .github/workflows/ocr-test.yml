@@ -37,6 +37,7 @@ jobs:
             mkdir -p ocr-out
             for f in test-bills/*.jpg; do n=$(basename "$f"); adb exec-out run-as com.nishant.nrrlcalc cat "files/ocr/$n.json" > "ocr-out/$n.json"; done
             ls -l ocr-out
+            for j in ocr-out/*.json; do echo "OCRJSON $j"; cat "$j"; echo; echo "OCREND"; done
       - uses: actions/upload-artifact@v4
         with:
           name: ocr-out
