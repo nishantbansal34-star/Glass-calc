@@ -1,6 +1,6 @@
 # NRRL Glass Calc
 
-NRRL's business calculator: all-black liquid glass with the gold NRRL logo, an editable cursor, and GST, margin, discount, currency and measurement tools, a count of figures in every sum, and a free handwritten receipt scanner (reads on the phone with ML Kit; optional Read with Gemini using a free Google key).
+NRRL's business calculator: all-black liquid glass with the gold NRRL logo, an editable cursor, and GST, margin, discount, currency and measurement tools, a count of figures in every sum, and a free receipt scanner: handwritten bills are read by Gemini with a free Google key (qty × rate per line, checked against the written amounts and the grand total); without a key the phone reads printed bills offline with ML Kit. `test-bills/` + the "Receipt reading test" workflow run the phone reader on sample bills in an emulator.
 
 **Install:** open the latest release on this repo → download the `.apk` → open it to install. New builds install over the old one and keep your history.
 

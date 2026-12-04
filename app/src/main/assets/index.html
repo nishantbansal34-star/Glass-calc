@@ -261,6 +261,9 @@ button.r:active{background:var(--glass)}
 .lines{display:flex;flex-direction:column;gap:2px}
 .ln{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:12px;text-align:left}
 .ln:active{background:var(--glass)}
+.ln{cursor:pointer}
+.ln .alt{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--gold);border:1px solid rgba(228,185,92,.45);background:rgba(228,185,92,.08);text-decoration:none!important;opacity:1!important}
+.big-btn.gold svg{stroke:var(--gold-ink);width:20px;height:20px}
 .ln .tick{flex:0 0 20px;height:20px;border-radius:7px;border:1.5px solid var(--edge);display:grid;place-items:center}
 .ln.on .tick{background:var(--gold);border-color:var(--gold)}
 .ln .tick svg{width:13px;height:13px;stroke:var(--gold-ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
@@ -270,6 +273,7 @@ button.r:active{background:var(--glass)}
 .ln .nm small.warn{color:#FFB86B}
 .ln .amt{font-family:"Sora",sans-serif;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ln:not(.on) .nm,.ln:not(.on) .amt{opacity:.38;text-decoration:line-through}
+.ln .nm{white-space:normal}
 .ln.unsure .amt{color:#FFB86B}
 .sum{border-radius:16px;padding:10px 14px;background:rgba(0,0,0,.35);border:1px solid var(--edge-soft);display:flex;flex-direction:column;gap:3px}
 .sum .r b.ok{color:var(--good)}.sum .r b.bad{color:var(--bad)}
@@ -1006,7 +1010,7 @@ $("hist").addEventListener("click", e=>{
    Reads on the phone (ML Kit, free, offline): the app sends back each word and where it sits,
    and parseReceipt() below turns rows into line amounts. "Read with Gemini" (free Google key)
    gives a better read of messy handwriting. Ticked lines go into Calc as a + b + c. */
-const SC = { view:"start", result:null, engine:"", on:[], error:"", code:"", afterKey:false };
+const SC = { view:"start", result:null, engine:"", on:[], useBill:[], error:"", code:"", afterKey:false };
 const inApp = () => !!(window.NRRL && NRRL.scan);
 const hasKey = () => { try{ return !!NRRL.hasKey(); }catch(e){ return false; } };
 const getAuto = () => { try{ return !!NRRL.getAuto(); }catch(e){ return false; } };
@@ -1062,6 +1066,7 @@ function parseReceipt(words, W, H){
     const toks = [];
     r.ws.forEach((w,wi)=>{
       if(DATE_RX.test(w.t.replace(/[\/-]+$/,""))) return;
+      if(w.cx < W*0.16 && /^\d{1,2}$/.test(w.t)) return;                   // printed row number in the # column
       if(wi===0 && r.ws.length>1 && /^\d{1,2}[.)]$/.test(w.t)) return;     // serial number "1." / "2)"
       const parts = w.t.split(/([x×*X@])/).filter(Boolean);
       parts.forEach(p=>{
@@ -1109,16 +1114,30 @@ function parseReceipt(words, W, H){
   return {lines, written_total, note: lines.length ? "" : "Couldn't find amounts on this bill. Try Read with Gemini."};
 }
 
+/* the value of a line: qty × rate when both are there (the written amount is only the check),
+   unless the user picked the bill's own amount for that line */
+const lineVal = (l,i) => SC.useBill[i] && l.written!=null ? l.written : l.value;
 function scanTotal(){
   const L = (SC.result && SC.result.lines) || [];
-  let t = 0, n = 0;
-  L.forEach((l,i)=>{ if(SC.on[i]){ t += Number(l.amount)||0; n++; } });
-  return {t: clean(t), n};
+  let t = 0, n = 0, billSum = 0;
+  L.forEach((l,i)=>{ if(SC.on[i]){ t += lineVal(l,i); billSum += (l.written!=null ? l.written : l.value); n++; } });
+  return {t: clean(t), n, billSum: clean(billSum)};
 }
+const numOrNull = v => (v===null || v===undefined || v==="" || !isFinite(Number(v))) ? null : Number(v);
 function setResult(r, engine){
-  const lines = ((r && r.lines) || []).filter(l=>l && isFinite(Number(l.amount)) && Number(l.amount)!==0);
-  SC.result = {lines, written_total: r.written_total, note: r.note || ""};
-  SC.engine = engine; SC.on = lines.map(()=>true); SC.view = "result";
+  const lines = [];
+  ((r && r.lines) || []).forEach(l=>{
+    if(!l) return;
+    let q = numOrNull(l.qty), rt = numOrNull(l.rate), w = numOrNull(l.amount);
+    const neg = w!=null && w<0;
+    const hasQR = q!=null && rt!=null && q!==0 && rt!==0;
+    let value = hasQR ? clean(Math.abs(q*rt)) * (neg?-1:1) : w;
+    if(value==null || value===0) return;
+    const mismatch = hasQR && w!=null && Math.abs(Math.abs(w) - Math.abs(q*rt)) > 0.5;
+    lines.push({label: l.label||"", qty: hasQR?q:null, rate: hasQR?rt:null, written: w, value, mismatch, unsure: !!l.unsure || mismatch});
+  });
+  SC.result = {lines, written_total: numOrNull(r && r.written_total), note: (r && r.note) || ""};
+  SC.engine = engine; SC.on = lines.map(()=>true); SC.useBill = lines.map(()=>false); SC.view = "result";
 }
 function renderScan(){
   const b = $("scanBody");
@@ -1127,7 +1146,7 @@ function renderScan(){
     return;
   }
   if(SC.view==="key"){
-    b.innerHTML = `<p class="scan-lead"><b>Optional.</b> For messy handwriting, the app can ask <b>Gemini</b> to read the bill. It's free with a Google key: no card needed.</p>
+    b.innerHTML = `<p class="scan-lead">Handwritten bills are read by <b>Gemini</b>. It's free with a Google key: no card needed.</p>
       <p class="scan-lead">Open <a class="link" data-url="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>, sign in with Google, tap <b>Create API key</b>, copy it and paste it here. It's saved only on this phone.</p>
       <input class="key-in" id="keyIn" type="password" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="big-btn gold" id="saveKey">Save key</button>
@@ -1150,23 +1169,25 @@ function renderScan(){
   if(SC.view==="result" && SC.result){
     const R = SC.result, L = R.lines || [];
     const rows = L.map((l,i)=>{
-      const q = Number(l.qty), r = Number(l.rate), a = Number(l.amount)||0;
+      const v = lineVal(l,i);
       let sub = "";
-      if(l.qty!=null && l.rate!=null && isFinite(q) && isFinite(r)){
-        const qr = clean(q*r);
-        sub = Math.abs(qr - a) > 0.5
-          ? `<small class="warn">${fmt(q)} × ${fmt(r)} = ${fmt(qr)}, bill says ${fmt(Math.abs(a))}</small>`
-          : `<small${l.unsure?' class="warn"':""}>${l.unsure?"Check · ":""}${fmt(q)} × ${fmt(r)}</small>`;
+      if(l.qty!=null){
+        const qr = fmt(Math.abs(l.value));
+        sub = l.mismatch
+          ? `<small class="warn">${fmt(l.qty)} × ${fmt(l.rate)} = ${qr}, bill says ${fmt(Math.abs(l.written))}</small>
+             <span class="alt" data-alt="${i}">${SC.useBill[i] ? "Use "+qr : "Use bill's "+fmt(Math.abs(l.written))}</span>`
+          : `<small${l.unsure?' class="warn"':""}>${l.unsure?"Check · ":""}${fmt(l.qty)} × ${fmt(l.rate)}</small>`;
       }else if(l.unsure) sub = `<small class="warn">Check this figure</small>`;
-      return `<button class="ln${SC.on[i]?" on":""}${l.unsure?" unsure":""}" data-ln="${i}"><span class="tick">${TICK}</span>
-        <span class="nm">${esc(l.label)||`Line ${i+1}`}${sub}</span><span class="amt">${a<0?"−":""}₹${fmt(Math.abs(a))}</span></button>`;
+      return `<div class="ln${SC.on[i]?" on":""}${l.unsure?" unsure":""}" data-ln="${i}" role="button" tabindex="0"><span class="tick">${TICK}</span>
+        <span class="nm">${esc(l.label)||`Line ${i+1}`}${sub}</span><span class="amt">${v<0?"−":""}₹${fmt(Math.abs(v))}</span></div>`;
     }).join("");
-    const {t, n} = scanTotal();
+    const {t, n, billSum} = scanTotal();
     const wt = R.written_total;
     let check = "";
+    if(Math.abs(billSum - t) >= 0.5) check += `<div class="r"><span>Bill's own amounts add up to</span><b>${money(billSum)}</b></div>`;
     if(wt!=null && isFinite(Number(wt))){
       const d = clean(Number(wt) - t), ok = Math.abs(d)<0.5;
-      check = `<div class="r"><span>Total written on bill</span><b class="${ok?"ok":"bad"}">${money(Number(wt))}</b></div>
+      check += `<div class="r"><span>Total written on bill</span><b class="${ok?"ok":"bad"}">${money(Number(wt))}</b></div>
         <div class="r"><span>${ok ? "Matches ✓" : (d>0 ? "Bill is higher by" : "Bill is lower by")}</span><b class="${ok?"ok":"bad"}">${ok ? "" : money(Math.abs(d))}</b></div>`;
     }
     const by = SC.engine==="gemini" ? "Read by Gemini" : "Read on your phone";
@@ -1174,10 +1195,11 @@ function renderScan(){
       ${L.length ? `<div class="lines">${rows}</div>` : `<div class="err">${esc(R.note || "No amounts found. Try a clearer, straight photo in good light.")}</div>`}
       <div class="sum">
         <div class="r"><span>Figures</span><b>${n}${n!==L.length?` of ${L.length}`:""}</b></div>
-        <div class="r big"><span>Total</span><b>${money(t)}</b></div>
+        <div class="r big"><span>Total${L.some(l=>l.qty!=null) && !SC.useBill.some(Boolean) ?" (qty × rate)":""}</span><b>${money(t)}</b></div>
         ${check}
       </div>
       ${R.note && L.length ? `<div class="scan-note">${esc(R.note)}</div>` : ""}
+      ${SC.engine==="phone" && !hasKey() ? `<div class="scan-note"><b>Handwritten bill?</b> The phone reader handles printed bills best. Add a free Gemini key (1 minute) for handwriting.</div>` : ""}
       <div class="scan-note">Tap a line to leave it out. Orange figures may be misread: check them against the bill${SC.engine!=="gemini" ? ", or tap Read with Gemini for a better read" : ""}.</div>
       <button class="big-btn gold" id="toCalc" ${n?"":"disabled"}>Put ${n} figures in Calc</button>
       <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Scan another</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>`;
@@ -1185,6 +1207,9 @@ function renderScan(){
   }
   b.innerHTML = `<p class="scan-lead">Take a photo of a bill, even a handwritten one. You'll get every line amount, the <b>count</b> and the <b>total</b>, checked against the total written on the bill. <b>Free</b>, read on your phone.</p>
     <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Take photo</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>
+    ${hasKey() ? `<div class="scan-note">Gemini reads every scan (free key saved). Change it in Gemini settings.</div>`
+      : `<button class="big-btn gold" data-go="key">${ICON_AI}For handwritten bills: add free Gemini key</button>
+         <div class="scan-note">Without a key the phone reads the bill offline. That works for printed bills, but not for most handwriting.</div>`}
     <div class="scan-note">Tips: lay the bill flat, fill the frame, good light, no shadows.</div>
     <div class="small-acts">${SC.result ? '<button class="txt-btn" data-go="result">Show last scan</button>' : "<span></span>"}<button class="txt-btn ai" data-go="key">${ICON_AI}Gemini ${hasKey()?"settings":"(free)"}</button></div>`;
 }
@@ -1203,8 +1228,10 @@ window.__nrrlScan = function(m){
   else if(m.state==="cancel"){ if(SC.view==="reading") SC.view = SC.result ? "result" : "start"; }
   else if(m.state==="error"){ SC.view = "error"; SC.error = m.error || "Something went wrong."; SC.code = m.code || ""; if(SC.result) SC.engine = SC.prevEngine || "phone"; buzz(); }
   else if(m.state==="ocr"){
-    if(SC.engine==="gemini-wait") return;           // Gemini is already reading this photo; its answer wins
-    setResult(parseReceipt(m.words, m.w, m.h), "phone"); buzz();
+    if(SC.engine==="gemini-wait" && !m.geminiError) return;   // Gemini is reading this photo; its answer wins
+    const r = parseReceipt(m.words, m.w, m.h);
+    if(m.geminiError) r.note = "Gemini couldn't read it (" + m.geminiError + ") Showing the phone's reading instead.";
+    setResult(r, "phone"); buzz();
   }
   else if(m.state==="done"){ setResult(m.result || {}, "gemini"); buzz(); }
   $("scanScrim").hidden = false; renderScan();
@@ -1229,13 +1256,15 @@ $("scanScrim").addEventListener("click", e=>{
     SC.view = SC.result ? "result" : "start"; renderScan(); return;
   }
   if(e.target.closest("#delKey")){ NRRL.setKey(""); NRRL.setAuto(false); toast("Key removed"); renderScan(); return; }
+  const alt = e.target.closest("[data-alt]");
+  if(alt){ const i = +alt.dataset.alt; SC.useBill[i] = !SC.useBill[i]; buzz(); renderScan(); return; }
   const ln = e.target.closest("[data-ln]");
   if(ln){ const i = +ln.dataset.ln; SC.on[i] = !SC.on[i]; buzz(); renderScan(); return; }
   if(e.target.closest("#toCalc")){
     const parts = [];
     SC.result.lines.forEach((l,i)=>{
       if(!SC.on[i]) return;
-      const a = clean(Number(l.amount)), t = String(Math.abs(a));
+      const a = clean(lineVal(l,i)), t = String(Math.abs(a));
       parts.push(parts.length ? (a<0 ? "−"+t : "+"+t) : (a<0 ? "−"+t : t));
     });
     S.mode = "calc"; S.expr = parts.join(""); S.cur = null; S.prev = ""; S.done = false;

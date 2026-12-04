@@ -166,20 +166,26 @@ final class ReceiptReader {
     /* ---------- 2b. Gemini, free API key from Google AI Studio ---------- */
 
     private static final String PROMPT =
-            "This is a photo of a shop bill or receipt from India, usually handwritten (a kachcha bill), possibly in " +
-            "English, Hindi or a mix. Read every line item. Reply with JSON only, in exactly this shape:\n" +
-            "{\"lines\":[{\"label\":string,\"qty\":number|null,\"rate\":number|null,\"amount\":number,\"unsure\":boolean}]," +
+            "This is a photo of a shop bill / rough estimate from India, usually handwritten, possibly in English, " +
+            "Hindi or a mix. A common layout is a printed table with columns  #  |  PARTICULARS  |  QTY  |  RATE  |  AMOUNT, " +
+            "where the # column has PRINTED row numbers 1, 2, 3... (these are NOT quantities or amounts, ignore them), and " +
+            "some rows have no item name (the item continues from the row above). The grand total is usually handwritten " +
+            "at the END, below the last item, in the AMOUNT column (often boxed or underlined, with no label), or on the " +
+            "printed TOTAL line.\n" +
+            "Reply with JSON only, in exactly this shape:\n" +
+            "{\"lines\":[{\"label\":string,\"qty\":number|null,\"rate\":number|null,\"amount\":number|null,\"unsure\":boolean}]," +
             "\"written_total\":number|null,\"note\":string}\n" +
             "Rules:\n" +
-            "- amount is the final money amount written for that line (what gets added up). If only quantity and rate " +
-            "are written, amount = quantity x rate. If quantity and rate are written, also give them as written.\n" +
-            "- Do NOT include dates, bill numbers, phone numbers, GST numbers, amounts carried forward, subtotals or the " +
-            "grand total as lines. Put the grand total written on the bill (if any) in written_total.\n" +
-            "- A deduction, return, advance paid or discount line gets a negative amount.\n" +
-            "- Indian grouping (1,25,000) and '/-' after amounts are common. Read digits carefully: 1/7, 4/9, 5/6, 0/6 " +
-            "are often confused in handwriting.\n" +
-            "- If not sure of a digit, give your best reading and set unsure to true. Never invent lines.\n" +
-            "- label: item name as written, short, Hindi transliterated to English letters, or \"\".\n" +
+            "- One entry per item row, top to bottom. qty and rate exactly as written in the QTY and RATE columns; " +
+            "amount exactly as written in the AMOUNT column (null if that cell is empty). Do NOT correct the bill's " +
+            "arithmetic: if amount differs from qty x rate, report both as written.\n" +
+            "- Do NOT put the grand total, subtotals, carried-forward amounts, dates, bill numbers or phone numbers in lines. " +
+            "Put the grand total (the last, largest figure at the end) in written_total.\n" +
+            "- A deduction, return, advance paid or discount row gets a negative amount.\n" +
+            "- Read digits carefully: handwritten 1/7, 4/9, 5/6, 0/6, 2/7 are often confused. Use qty x rate = amount to " +
+            "check your reading of each row. If you are still not sure of a digit, give your best reading and set unsure " +
+            "to true. Never invent rows.\n" +
+            "- label: item name as written, short, Hindi transliterated to English letters, or \"\" if the row has none.\n" +
             "- note: anything the user should know (cut-off or unreadable part), or \"\".";
 
     static void readWithGemini(Context ctx, String key, String knownModel, java.util.function.Consumer<String> saveModel, Callback cb) {

@@ -183,20 +183,36 @@ public class MainActivity extends Activity {
             else if (requestCode == REQ_GALLERY && data != null) img = data.getData();
         }
         if (img == null) { toPage("{\"state\":\"cancel\"}"); return; }
-        toPage("{\"state\":\"reading\",\"engine\":\"phone\"}");
         final boolean auto = prefs().getBoolean("auto", false) && !prefs().getString("gkey", "").isEmpty();
+        toPage(auto ? "{\"state\":\"reading\",\"engine\":\"gemini\"}" : "{\"state\":\"reading\",\"engine\":\"phone\"}");
         ReceiptReader.readOnPhone(getApplicationContext(), img, json -> {
-            toPage(json);
-            if (auto && json.contains("\"state\":\"ocr\"")) readGemini();   // also ask Gemini, its answer replaces the phone's
+            // with Gemini on, the phone's reading is only the fallback if Gemini can't answer (offline, quota)
+            if (auto && json.contains("\"state\":\"ocr\"")) readGemini(json);
+            else toPage(json);
         });
     }
 
-    private void readGemini() {
+    private void readGemini() { readGemini(null); }
+
+    /** phoneJson: the phone's reading of the same photo, shown instead if Gemini fails */
+    private void readGemini(final String phoneJson) {
         String key = prefs().getString("gkey", "");
         if (key.isEmpty()) { toPage("{\"state\":\"error\",\"code\":\"key\",\"error\":\"Add your free Gemini key first.\"}"); return; }
         toPage("{\"state\":\"reading\",\"engine\":\"gemini\"}");
         ReceiptReader.readWithGemini(getApplicationContext(), key, prefs().getString("gmodel", ""),
-                m -> prefs().edit().putString("gmodel", m).apply(), this::toPage);
+                m -> prefs().edit().putString("gmodel", m).apply(), json -> {
+                    if (phoneJson != null && json.contains("\"state\":\"error\"")) {
+                        try {
+                            org.json.JSONObject err = new org.json.JSONObject(json);
+                            org.json.JSONObject ph = new org.json.JSONObject(phoneJson);
+                            ph.put("geminiError", err.optString("error"));
+                            ph.put("geminiCode", err.optString("code"));
+                            toPage(ph.toString());
+                            return;
+                        } catch (Exception ignored) {}
+                    }
+                    toPage(json);
+                });
     }
 
     @Override
@@ -258,7 +274,9 @@ public class MainActivity extends Activity {
         /** saved only in the app's private storage; an empty value removes it */
         @JavascriptInterface
         public void setKey(String key) {
-            prefs().edit().putString("gkey", key == null ? "" : key.trim()).remove("gmodel").remove("key").apply();
+            String k = key == null ? "" : key.trim();
+            // handwritten bills need Gemini, so a new key turns on "read every scan with Gemini"
+            prefs().edit().putString("gkey", k).putBoolean("auto", !k.isEmpty()).remove("gmodel").remove("key").apply();
         }
 
         /** read every scan with Gemini too (when a key is saved) */
