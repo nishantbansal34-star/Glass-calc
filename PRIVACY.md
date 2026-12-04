@@ -5,20 +5,22 @@ _Last updated: 4 December 2026_
 Glass Calc is a calculator app made by Nishant Bansal (Aligarh, India), with GST, margin, discount, currency and measurement tools and a receipt scanner. This policy explains what the app does with your information.
 
 ## The short version
-**Your calculations stay on your phone.** There are no ads, no analytics and no accounts. The only thing that ever leaves the phone is a receipt photo you choose to scan (see below).
+**Your calculations stay on your phone.** There are no ads, no analytics and no accounts. Receipts you scan are read on your phone. A receipt photo leaves the phone only if you choose **Read with Gemini** (see below).
 
 ## What the app stores on your phone
 Only in the app's private storage on your device:
 - **Calculation history** and the last values you used in each tool.
-- **Settings**, and your Claude API key if you add one.
+- **Settings**, and your Gemini API key if you add one.
 
 ## Receipt scanner
-If you use **Scan receipt**, the photo you take or pick is sent over an encrypted connection to Anthropic's Claude API (api.anthropic.com) using **your own API key**, so Claude can read the amounts. Nothing else is sent: no calculations, history or device details. Anthropic handles the photo under its own terms and privacy policy (anthropic.com/legal). Glass Calc keeps no copy on any server; the camera photo is stored only temporarily in the app's private cache.
+**Scan receipt** reads the photo on your phone with Google ML Kit's built-in text recognition. This works offline and the photo is not sent anywhere.
 
-Your API key is saved only in the app's private storage on your phone. You can remove it in the scanner's settings.
+If you add your own free Gemini API key and tap **Read with Gemini** (or turn on "Read every scan with Gemini"), that photo is sent over an encrypted connection to Google's Gemini API (generativelanguage.googleapis.com) so Gemini can read the amounts. Nothing else is sent: no calculations, history or device details. Google handles the photo under its own terms (ai.google.dev/gemini-api/terms); on Google's free tier, Google may use the content to improve its products. Glass Calc keeps no copy on any server. The latest photo is kept only in the app's private cache so it can be re-read.
+
+Your Gemini key is saved only in the app's private storage on your phone. You can remove it in the scanner's Gemini settings.
 
 ## Permissions
-- **Internet:** used only by the receipt scanner, as described above.
+- **Internet:** used only by Read with Gemini, as described above.
 The camera is opened through your phone's own camera app, and photos are picked with the system photo picker, so Glass Calc does not ask for camera or storage permissions.
 
 ## Deleting your data

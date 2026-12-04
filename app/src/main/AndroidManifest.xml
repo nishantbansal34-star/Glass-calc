@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only used by the receipt scanner: sends the photo to Claude with the user's own API key. -->
+    <!-- Only used by the receipt scanner when the user taps "Read with Gemini" (their own free Google key). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <queries>

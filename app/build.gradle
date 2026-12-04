@@ -64,4 +64,6 @@ dependencies {
     implementation 'androidx.profileinstaller:profileinstaller:1.4.1'
     // FileProvider: hands the camera app a place to save the receipt photo
     implementation 'androidx.core:core:1.13.1'
+    // on-phone text reading for the receipt scanner (model bundled in the app, works offline, free)
+    implementation 'com.google.mlkit:text-recognition:16.0.1'
 }

@@ -20,7 +20,7 @@ Glass Calc is a fast, beautiful calculator made for shop owners and traders in I
 📷 Receipt scanner
 • Photograph a bill, even a handwritten kachcha bill, and get every line amount, the count and the total
 • Checks the total against the one written on the bill and flags lines where qty × rate doesn't match
-• Reads with Claude AI using your own Anthropic API key
+• Free: reads on your phone, even offline. For messy bills, tap Read with Gemini (free Google key, optional)
 
 🛍️ Business tools
 • GST: add or remove GST, CGST/SGST or IGST split
@@ -28,7 +28,7 @@ Glass Calc is a fast, beautiful calculator made for shop owners and traders in I
 • Measurement conversions
 
 🔒 Private
-• No ads, no accounts. Your calculations stay on your phone; only receipt photos you choose to scan are sent for reading.
+• No ads, no accounts. Your calculations stay on your phone; receipts are read on the phone, and a photo is sent to Google Gemini only if you choose Read with Gemini.
 
 ## Hindi (हिंदी)
 **App name:** Glass Calc: GST और मार्जिन
@@ -42,9 +42,9 @@ Glass Calc दुकानदारों और व्यापारियो�
 • मार्जिन, डिस्काउंट, अपने रेट से करेंसी, नाप-तौल बदलें
 • हर जोड़ में कितने आँकड़े जुड़े, उसकी गिनती
 • बिल स्कैनर: हाथ से लिखे बिल की फ़ोटो लें, हर रकम, गिनती और कुल जोड़ पाएँ
-• कोई विज्ञापन नहीं। आपके हिसाब आपके फ़ोन में ही रहते हैं; सिर्फ़ स्कैन की गई बिल फ़ोटो पढ़ने के लिए भेजी जाती है।
+• कोई विज्ञापन नहीं। आपके हिसाब आपके फ़ोन में ही रहते हैं; बिल फ़ोन पर ही पढ़े जाते हैं; फ़ोटो Gemini को तभी भेजी जाती है जब आप "Read with Gemini" चुनें।
 
 ## Play Console answers
-- **Data safety (updated for the receipt scanner):** Data collected: **Photos** (only when the user scans a receipt). Shared with a third party? **Yes**: sent to Anthropic (Claude API) for processing, at the user's request. Purpose: **App functionality**. Encrypted in transit: **Yes**. Optional: **Yes** (the scanner is optional). Processed ephemerally: **Yes**, not stored by the app. Deletion: Clear in history, or uninstall.
+- **Data safety (updated for the receipt scanner):** Data collected: **Photos** (only when the user taps Read with Gemini; normal scans are read on the phone). Shared with a third party? **Yes**: sent to Google (Gemini API) for processing, at the user's request. Purpose: **App functionality**. Encrypted in transit: **Yes**. Optional: **Yes**. Processed ephemerally by the app: **Yes**. Deletion: Clear in history, or uninstall.
 - **Ads:** No. **Target audience:** 18+. **Content rating:** "No" to all → 3+/Everyone.
 - **Financial features:** none. **App access:** no login.

@@ -32,8 +32,9 @@ import java.io.InputStream;
 
 /**
  * NRRL Glass Calc: the calculator page runs inside a WebView and is served
- * from the app's own assets. The page itself can't reach the internet; only the
- * receipt scanner (ReceiptReader) talks to Anthropic's API, with the user's own key.
+ * from the app's own assets. The page itself can't reach the internet. The receipt
+ * scanner reads on the phone (ML Kit); only "Read with Gemini" sends the photo to
+ * Google's Gemini API, with the user's own free key.
  */
 public class MainActivity extends Activity {
 
@@ -147,7 +148,7 @@ public class MainActivity extends Activity {
                 File dir = new File(getCacheDir(), "scans");
                 if (!dir.exists()) dir.mkdirs();
                 File[] old = dir.listFiles();
-                if (old != null) for (File f : old) f.delete();
+                if (old != null) for (File f : old) if (f.getName().startsWith("receipt-")) f.delete();
                 pendingPhoto = new File(dir, "receipt-" + System.currentTimeMillis() + ".jpg");
                 Uri out = FileProvider.getUriForFile(this, "com.nishant.nrrlcalc.files", pendingPhoto);
                 Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
@@ -182,10 +183,20 @@ public class MainActivity extends Activity {
             else if (requestCode == REQ_GALLERY && data != null) img = data.getData();
         }
         if (img == null) { toPage("{\"state\":\"cancel\"}"); return; }
-        String key = prefs().getString("key", "");
-        if (key.isEmpty()) { toPage("{\"state\":\"error\",\"code\":\"key\",\"error\":\"Add your API key first.\"}"); return; }
-        toPage("{\"state\":\"reading\"}");
-        ReceiptReader.read(getApplicationContext(), img, key, this::toPage);
+        toPage("{\"state\":\"reading\",\"engine\":\"phone\"}");
+        final boolean auto = prefs().getBoolean("auto", false) && !prefs().getString("gkey", "").isEmpty();
+        ReceiptReader.readOnPhone(getApplicationContext(), img, json -> {
+            toPage(json);
+            if (auto && json.contains("\"state\":\"ocr\"")) readGemini();   // also ask Gemini, its answer replaces the phone's
+        });
+    }
+
+    private void readGemini() {
+        String key = prefs().getString("gkey", "");
+        if (key.isEmpty()) { toPage("{\"state\":\"error\",\"code\":\"key\",\"error\":\"Add your free Gemini key first.\"}"); return; }
+        toPage("{\"state\":\"reading\",\"engine\":\"gemini\"}");
+        ReceiptReader.readWithGemini(getApplicationContext(), key, prefs().getString("gmodel", ""),
+                m -> prefs().edit().putString("gmodel", m).apply(), this::toPage);
     }
 
     @Override
@@ -240,15 +251,26 @@ public class MainActivity extends Activity {
             return (pm != null && pm.isPowerSaveMode()) || (am != null && am.isLowRamDevice());
         }
 
-        /** whether a Claude API key is saved for the receipt scanner */
+        /** whether a free Gemini key is saved (optional, for better reads of messy bills) */
         @JavascriptInterface
-        public boolean hasKey() { return !prefs().getString("key", "").isEmpty(); }
+        public boolean hasKey() { return !prefs().getString("gkey", "").isEmpty(); }
 
         /** saved only in the app's private storage; an empty value removes it */
         @JavascriptInterface
         public void setKey(String key) {
-            prefs().edit().putString("key", key == null ? "" : key.trim()).apply();
+            prefs().edit().putString("gkey", key == null ? "" : key.trim()).remove("gmodel").remove("key").apply();
         }
+
+        /** read every scan with Gemini too (when a key is saved) */
+        @JavascriptInterface
+        public boolean getAuto() { return prefs().getBoolean("auto", false); }
+
+        @JavascriptInterface
+        public void setAuto(boolean on) { prefs().edit().putBoolean("auto", on).apply(); }
+
+        /** re-read the last scanned photo with Gemini */
+        @JavascriptInterface
+        public void readAI() { runOnUiThread(MainActivity.this::readGemini); }
 
         /** "camera" or "gallery"; the result comes back through window.__nrrlScan */
         @JavascriptInterface

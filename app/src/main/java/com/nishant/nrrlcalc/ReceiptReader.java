@@ -4,14 +4,25 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.graphics.Rect;
 import android.media.ExifInterface;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Base64;
+
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -20,66 +31,23 @@ import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Reads a photo of a (handwritten) receipt with Claude and returns the line amounts.
- * The photo goes straight from the phone to Anthropic's API with the user's own key;
- * nothing else is sent anywhere.
+ * Reads receipt photos, two free ways:
+ *  - on the phone with Google ML Kit (offline, no key): returns the words and where they sit,
+ *    and the page works out the line amounts;
+ *  - with Gemini (Google's free API key), when the user asks for a better read.
  */
 final class ReceiptReader {
 
-    static final String MODEL = "claude-sonnet-5-5";
-    private static final int MAX_SIDE = 1568;   // Claude reads images up to about this size without downscaling
-
-    private static final String PROMPT =
-            "This is a photo of a shop bill or receipt from India, usually handwritten (a kachcha bill), " +
-            "possibly in English, Hindi or a mix. Read every line item and report it with the report_receipt tool.\n" +
-            "Rules:\n" +
-            "- amount is the final money amount written for that line (what gets added up). If only quantity and rate " +
-            "are written, amount = quantity x rate.\n" +
-            "- If quantity and rate are written, also give qty and rate exactly as written.\n" +
-            "- Do NOT include dates, bill numbers, phone numbers, GST numbers, page totals carried forward, subtotals " +
-            "or the grand total as line items. Put the grand total written on the bill (if any) in written_total.\n" +
-            "- A deduction, return, advance paid or discount line gets a negative amount.\n" +
-            "- Indian number grouping (1,25,000) and '/-' after amounts are common. Read digits carefully: " +
-            "1/7, 4/9, 5/6, 0/6 are often confused in handwriting.\n" +
-            "- If you are not sure of a digit, give your best reading and set unsure to true. Never invent lines.\n" +
-            "- label: the item name as written (short, transliterate Hindi to English letters), or empty if none.";
+    private static final int MAX_SIDE = 2048;
 
     interface Callback { void done(String json); }
 
     private ReceiptReader() {}
 
-    /** Runs on a background thread; calls back with a JSON string for the page. */
-    static void read(Context ctx, Uri image, String apiKey, Callback cb) {
-        new Thread(() -> {
-            JSONObject out = new JSONObject();
-            try {
-                String b64 = loadJpegBase64(ctx, image);
-                JSONObject result = callClaude(apiKey, b64);
-                out.put("state", "done");
-                out.put("result", result);
-            } catch (ScanError e) {
-                put(out, "state", "error");
-                put(out, "error", e.getMessage());
-                put(out, "code", e.code);
-            } catch (UnknownHostException e) {
-                put(out, "state", "error");
-                put(out, "error", "No internet. Connect and try again.");
-                put(out, "code", "offline");
-            } catch (java.net.SocketTimeoutException e) {
-                put(out, "state", "error");
-                put(out, "error", "The connection timed out. Try again.");
-                put(out, "code", "offline");
-            } catch (Throwable e) {
-                put(out, "state", "error");
-                put(out, "error", "Couldn't read the receipt (" + e.getClass().getSimpleName() + ").");
-                put(out, "code", "other");
-            }
-            cb.done(out.toString());
-        }, "receipt-reader").start();
-    }
-
-    private static void put(JSONObject o, String k, Object v) {
-        try { o.put(k, v); } catch (Exception ignored) {}
+    static File lastPhoto(Context ctx) {
+        File dir = new File(ctx.getCacheDir(), "scans");
+        if (!dir.exists()) dir.mkdirs();
+        return new File(dir, "last.jpg");
     }
 
     static final class ScanError extends Exception {
@@ -87,16 +55,27 @@ final class ReceiptReader {
         ScanError(String code, String msg) { super(msg); this.code = code; }
     }
 
-    /* ---------- photo: upright, at most MAX_SIDE, JPEG ---------- */
+    private static String error(Throwable e) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("state", "error");
+            if (e instanceof ScanError) { o.put("error", e.getMessage()); o.put("code", ((ScanError) e).code); }
+            else if (e instanceof UnknownHostException) { o.put("error", "No internet. Connect and try again, or use the on-phone reading."); o.put("code", "offline"); }
+            else if (e instanceof java.net.SocketTimeoutException) { o.put("error", "The connection timed out. Try again."); o.put("code", "offline"); }
+            else { o.put("error", "Couldn't read the receipt (" + e.getClass().getSimpleName() + ")."); o.put("code", "other"); }
+        } catch (Exception ignored) {}
+        return o.toString();
+    }
 
-    private static String loadJpegBase64(Context ctx, Uri uri) throws Exception {
+    /* ---------- 1. photo: upright, at most MAX_SIDE, saved as the last scan ---------- */
+
+    static Bitmap prepare(Context ctx, Uri uri) throws Exception {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
             BitmapFactory.decodeStream(in, null, bounds);
         }
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) throw new ScanError("image", "That file isn't a photo the app can open.");
-
         int sample = 1;
         while (Math.max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2;
         BitmapFactory.Options opts = new BitmapFactory.Options();
@@ -106,7 +85,6 @@ final class ReceiptReader {
             bmp = BitmapFactory.decodeStream(in, null, opts);
         }
         if (bmp == null) throw new ScanError("image", "That file isn't a photo the app can open.");
-
         int rotate = 0;
         try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
             int o = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
@@ -114,7 +92,6 @@ final class ReceiptReader {
             else if (o == ExifInterface.ORIENTATION_ROTATE_180) rotate = 180;
             else if (o == ExifInterface.ORIENTATION_ROTATE_270) rotate = 270;
         } catch (Exception ignored) {}
-
         float scale = Math.min(1f, MAX_SIDE / (float) Math.max(bmp.getWidth(), bmp.getHeight()));
         if (rotate != 0 || scale < 1f) {
             Matrix m = new Matrix();
@@ -124,83 +101,203 @@ final class ReceiptReader {
             if (t != bmp) bmp.recycle();
             bmp = t;
         }
-        ByteArrayOutputStream jpg = new ByteArrayOutputStream();
-        bmp.compress(Bitmap.CompressFormat.JPEG, 86, jpg);
-        bmp.recycle();
-        return Base64.encodeToString(jpg.toByteArray(), Base64.NO_WRAP);
+        try (OutputStream os = new FileOutputStream(lastPhoto(ctx))) {
+            bmp.compress(Bitmap.CompressFormat.JPEG, 88, os);
+        }
+        return bmp;
     }
 
-    /* ---------- Claude Messages API with a forced tool, so the answer is always clean JSON ---------- */
+    /* ---------- 2a. on the phone: ML Kit text recognition ---------- */
 
-    private static JSONObject callClaude(String apiKey, String b64) throws Exception {
-        JSONObject num = new JSONObject().put("type", new JSONArray().put("number").put("null"));
-        JSONObject line = new JSONObject()
-                .put("type", "object")
-                .put("properties", new JSONObject()
-                        .put("label", new JSONObject().put("type", "string"))
-                        .put("qty", num)
-                        .put("rate", num)
-                        .put("amount", new JSONObject().put("type", "number"))
-                        .put("unsure", new JSONObject().put("type", "boolean")))
-                .put("required", new JSONArray().put("label").put("amount").put("unsure"));
-        JSONObject schema = new JSONObject()
-                .put("type", "object")
-                .put("properties", new JSONObject()
-                        .put("lines", new JSONObject().put("type", "array").put("items", line))
-                        .put("written_total", num)
-                        .put("note", new JSONObject().put("type", "string")
-                                .put("description", "Anything the user should know, e.g. a cut-off or unreadable part. Empty if nothing.")))
-                .put("required", new JSONArray().put("lines").put("written_total"));
-        JSONObject tool = new JSONObject()
-                .put("name", "report_receipt")
-                .put("description", "Report the line items and the written grand total read from the receipt photo.")
-                .put("input_schema", schema);
+    static void readOnPhone(Context ctx, Uri uri, Callback cb) {
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            final Bitmap bmp;
+            try { bmp = prepare(ctx, uri); }
+            catch (Throwable e) { cb.done(error(e)); return; }
+            main.post(() -> {
+                TextRecognizer rec = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+                rec.process(InputImage.fromBitmap(bmp, 0))
+                        .addOnSuccessListener(text -> {
+                            cb.done(wordsJson(text, bmp.getWidth(), bmp.getHeight()));
+                            rec.close();
+                            bmp.recycle();
+                        })
+                        .addOnFailureListener(e -> {
+                            cb.done(error(new ScanError("other", "The phone couldn't read this photo. Try a clearer one, or read with Gemini.")));
+                            rec.close();
+                            bmp.recycle();
+                        });
+            });
+        }, "receipt-prepare").start();
+    }
 
+    /** Every word with its box, confidence and the slant of its line; the page groups them into rows. */
+    private static String wordsJson(Text text, int w, int h) {
+        JSONObject out = new JSONObject();
+        try {
+            JSONArray words = new JSONArray();
+            for (Text.TextBlock b : text.getTextBlocks()) {
+                for (Text.Line l : b.getLines()) {
+                    float angle = 0f;
+                    try { angle = l.getAngle(); } catch (Throwable ignored) {}
+                    for (Text.Element e : l.getElements()) {
+                        Rect r = e.getBoundingBox();
+                        if (r == null) continue;
+                        float conf = -1f;
+                        try { conf = e.getConfidence(); } catch (Throwable ignored) {}
+                        words.put(new JSONObject()
+                                .put("t", e.getText())
+                                .put("x", r.left).put("y", r.top).put("w", r.width()).put("h", r.height())
+                                .put("c", conf).put("a", angle));
+                    }
+                }
+            }
+            out.put("state", "ocr");
+            out.put("w", w);
+            out.put("h", h);
+            out.put("words", words);
+        } catch (Exception e) {
+            return error(e);
+        }
+        return out.toString();
+    }
+
+    /* ---------- 2b. Gemini, free API key from Google AI Studio ---------- */
+
+    private static final String PROMPT =
+            "This is a photo of a shop bill or receipt from India, usually handwritten (a kachcha bill), possibly in " +
+            "English, Hindi or a mix. Read every line item. Reply with JSON only, in exactly this shape:\n" +
+            "{\"lines\":[{\"label\":string,\"qty\":number|null,\"rate\":number|null,\"amount\":number,\"unsure\":boolean}]," +
+            "\"written_total\":number|null,\"note\":string}\n" +
+            "Rules:\n" +
+            "- amount is the final money amount written for that line (what gets added up). If only quantity and rate " +
+            "are written, amount = quantity x rate. If quantity and rate are written, also give them as written.\n" +
+            "- Do NOT include dates, bill numbers, phone numbers, GST numbers, amounts carried forward, subtotals or the " +
+            "grand total as lines. Put the grand total written on the bill (if any) in written_total.\n" +
+            "- A deduction, return, advance paid or discount line gets a negative amount.\n" +
+            "- Indian grouping (1,25,000) and '/-' after amounts are common. Read digits carefully: 1/7, 4/9, 5/6, 0/6 " +
+            "are often confused in handwriting.\n" +
+            "- If not sure of a digit, give your best reading and set unsure to true. Never invent lines.\n" +
+            "- label: item name as written, short, Hindi transliterated to English letters, or \"\".\n" +
+            "- note: anything the user should know (cut-off or unreadable part), or \"\".";
+
+    static void readWithGemini(Context ctx, String key, String knownModel, java.util.function.Consumer<String> saveModel, Callback cb) {
+        new Thread(() -> {
+            try {
+                File f = lastPhoto(ctx);
+                if (!f.exists()) throw new ScanError("image", "Scan a receipt first.");
+                byte[] jpg = java.nio.file.Files.readAllBytes(f.toPath());
+                String b64 = Base64.encodeToString(jpg, Base64.NO_WRAP);
+
+                java.util.List<String> models = new java.util.ArrayList<>();
+                if (knownModel != null && !knownModel.isEmpty()) models.add(knownModel);
+                for (String m : pickModels(key)) if (!models.contains(m)) models.add(m);
+                if (models.isEmpty()) throw new ScanError("model", "No free Gemini model is available for this key.");
+
+                ScanError last = null;
+                for (String model : models) {
+                    try {
+                        JSONObject result = generate(key, model, b64);
+                        saveModel.accept(model);
+                        JSONObject out = new JSONObject().put("state", "done").put("engine", "gemini").put("result", result);
+                        cb.done(out.toString());
+                        return;
+                    } catch (ScanError e) {
+                        last = e;
+                        // try the next model when this one is out of free quota or gone; stop on a bad key
+                        if (!"busy".equals(e.code) && !"model".equals(e.code)) throw e;
+                    }
+                }
+                throw last;
+            } catch (Throwable e) {
+                cb.done(error(e));
+            }
+        }, "receipt-gemini").start();
+    }
+
+    /** Free-tier vision models on this key, best first: newest Flash, then Flash-Lite. */
+    private static java.util.List<String> pickModels(String key) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(
+                "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200").openConnection();
+        c.setConnectTimeout(20000);
+        c.setReadTimeout(30000);
+        c.setRequestProperty("x-goog-api-key", key);
+        int code = c.getResponseCode();
+        String text = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
+        c.disconnect();
+        if (code == 400 || code == 401 || code == 403) throw new ScanError("key", "Your Gemini key wasn't accepted. Check it in the scanner settings.");
+        if (code >= 400) throw new ScanError("busy", "Gemini isn't answering right now. Try again in a moment.");
+
+        java.util.List<String[]> found = new java.util.ArrayList<>();  // {name, rank}
+        JSONArray arr = new JSONObject(text).optJSONArray("models");
+        if (arr != null) for (int i = 0; i < arr.length(); i++) {
+            JSONObject m = arr.getJSONObject(i);
+            String name = m.optString("name", "").replace("models/", "");
+            JSONArray methods = m.optJSONArray("supportedGenerationMethods");
+            if (methods == null || !methods.toString().contains("generateContent")) continue;
+            String n = name.toLowerCase();
+            if (!n.startsWith("gemini-") || !n.contains("flash")) continue;
+            if (n.matches(".*(image|tts|audio|live|embedding|thinking-exp|robotics|computer).*")) continue;
+            double ver = 0;
+            java.util.regex.Matcher vm = java.util.regex.Pattern.compile("gemini-(\\d+(?:\\.\\d+)?)").matcher(n);
+            if (vm.find()) ver = Double.parseDouble(vm.group(1));
+            else if (n.contains("latest")) ver = 99;
+            double rank = ver * 10 + (n.contains("lite") ? 0 : 5) - (n.contains("preview") || n.contains("exp") ? 2 : 0);
+            found.add(new String[]{name, String.valueOf(rank)});
+        }
+        found.sort((a, b) -> Double.compare(Double.parseDouble(b[1]), Double.parseDouble(a[1])));
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (String[] f : found) { if (out.size() < 4) out.add(f[0]); }
+        // make sure a Flash-Lite model is in the list as a fallback (bigger free daily quota)
+        for (String[] f : found) if (f[0].contains("lite") && !out.contains(f[0])) { out.add(f[0]); break; }
+        return out;
+    }
+
+    private static JSONObject generate(String key, String model, String b64) throws Exception {
         JSONObject body = new JSONObject()
-                .put("model", MODEL)
-                .put("max_tokens", 4000)
-                .put("tools", new JSONArray().put(tool))
-                .put("tool_choice", new JSONObject().put("type", "tool").put("name", "report_receipt"))
-                .put("messages", new JSONArray().put(new JSONObject()
+                .put("contents", new JSONArray().put(new JSONObject()
                         .put("role", "user")
-                        .put("content", new JSONArray()
-                                .put(new JSONObject().put("type", "image").put("source", new JSONObject()
-                                        .put("type", "base64").put("media_type", "image/jpeg").put("data", b64)))
-                                .put(new JSONObject().put("type", "text").put("text", PROMPT)))));
-
-        HttpURLConnection c = (HttpURLConnection) new URL("https://api.anthropic.com/v1/messages").openConnection();
+                        .put("parts", new JSONArray()
+                                .put(new JSONObject().put("inline_data", new JSONObject()
+                                        .put("mime_type", "image/jpeg").put("data", b64)))
+                                .put(new JSONObject().put("text", PROMPT)))))
+                .put("generationConfig", new JSONObject()
+                        .put("responseMimeType", "application/json")
+                        .put("temperature", 0));
+        HttpURLConnection c = (HttpURLConnection) new URL(
+                "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent").openConnection();
         c.setRequestMethod("POST");
         c.setConnectTimeout(20000);
-        c.setReadTimeout(90000);
+        c.setReadTimeout(120000);
         c.setDoOutput(true);
         c.setRequestProperty("content-type", "application/json");
-        c.setRequestProperty("x-api-key", apiKey);
-        c.setRequestProperty("anthropic-version", "2023-06-01");
+        c.setRequestProperty("x-goog-api-key", key);
         try (OutputStream os = c.getOutputStream()) {
             os.write(body.toString().getBytes(StandardCharsets.UTF_8));
         }
         int code = c.getResponseCode();
         String text = readAll(code >= 400 ? c.getErrorStream() : c.getInputStream());
         c.disconnect();
-
         if (code >= 400) {
             String msg = "";
             try { msg = new JSONObject(text).getJSONObject("error").optString("message", ""); } catch (Exception ignored) {}
-            String low = msg.toLowerCase();
-            if (code == 401 || code == 403) throw new ScanError("key", "Your API key wasn't accepted. Check it in the scanner settings.");
-            if (low.contains("credit")) throw new ScanError("credit", "Your Anthropic account is out of credit. Add credit at console.anthropic.com.");
-            if (code == 429) throw new ScanError("busy", "Too many scans at once. Wait a minute and try again.");
-            if (code == 529 || code >= 500) throw new ScanError("busy", "Claude is busy right now. Try again in a moment.");
-            if (code == 404 || low.contains("model")) throw new ScanError("model", "The reading model isn't available on your account (" + msg + ").");
-            throw new ScanError("other", msg.isEmpty() ? "Couldn't read the receipt (error " + code + ")." : msg);
+            if (code == 401 || code == 403 || msg.toLowerCase().contains("api key")) throw new ScanError("key", "Your Gemini key wasn't accepted. Check it in the scanner settings.");
+            if (code == 429) throw new ScanError("busy", "Today's free Gemini scans are used up. Use the on-phone reading, or try again tomorrow.");
+            if (code == 404) throw new ScanError("model", "That Gemini model isn't available.");
+            if (code >= 500) throw new ScanError("busy", "Gemini is busy right now. Try again in a moment.");
+            throw new ScanError("other", msg.isEmpty() ? "Gemini couldn't read it (error " + code + ")." : msg);
         }
-
-        JSONArray content = new JSONObject(text).getJSONArray("content");
-        for (int i = 0; i < content.length(); i++) {
-            JSONObject block = content.getJSONObject(i);
-            if ("tool_use".equals(block.optString("type"))) return block.getJSONObject("input");
-        }
-        throw new ScanError("other", "Claude didn't return the receipt lines. Try a clearer photo.");
+        JSONObject res = new JSONObject(text);
+        JSONArray cands = res.optJSONArray("candidates");
+        if (cands == null || cands.length() == 0) throw new ScanError("other", "Gemini didn't return anything. Try a clearer photo.");
+        JSONArray parts = cands.getJSONObject(0).getJSONObject("content").getJSONArray("parts");
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.length(); i++) sb.append(parts.getJSONObject(i).optString("text", ""));
+        String s = sb.toString().trim();
+        int a = s.indexOf('{'), b = s.lastIndexOf('}');
+        if (a < 0 || b <= a) throw new ScanError("other", "Gemini's answer couldn't be read. Try again.");
+        return new JSONObject(s.substring(a, b + 1));
     }
 
     private static String readAll(InputStream in) throws Exception {
