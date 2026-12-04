@@ -15,8 +15,7 @@ android {
         targetSdk 36
         versionCode (System.getenv("GITHUB_RUN_NUMBER") ? System.getenv("GITHUB_RUN_NUMBER").toInteger() : 1)
         versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
-        // real phones only (the on-phone receipt reader ships a native library per chip type)
-        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
 
     signingConfigs {
@@ -45,6 +44,9 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig play ? (signingConfigs.findByName('upload') ?: null) : signingConfigs.personal
+            // real phones only (the on-phone receipt reader ships a native library per chip type);
+            // debug keeps every chip type so the receipt-reading test can run on an emulator
+            ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
         }
         debug {
             signingConfig signingConfigs.personal
@@ -70,4 +72,8 @@ dependencies {
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     // ML Kit pulls an older Kotlin; line everything up on one version
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+
+    // receipt-reading test on an emulator (.github/workflows/ocr-test.yml)
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
 }

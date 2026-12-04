@@ -133,7 +133,7 @@ final class ReceiptReader {
     }
 
     /** Every word with its box, confidence and the slant of its line; the page groups them into rows. */
-    private static String wordsJson(Text text, int w, int h) {
+    static String wordsJson(Text text, int w, int h) {
         JSONObject out = new JSONObject();
         try {
             JSONArray words = new JSONArray();
