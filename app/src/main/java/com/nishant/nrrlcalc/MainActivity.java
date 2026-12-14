@@ -185,11 +185,13 @@ public class MainActivity extends Activity {
         if (img == null) { toPage("{\"state\":\"cancel\"}"); return; }
         final boolean auto = prefs().getBoolean("auto", false) && !prefs().getString("gkey", "").isEmpty();
         toPage(auto ? "{\"state\":\"reading\",\"engine\":\"gemini\"}" : "{\"state\":\"reading\",\"engine\":\"phone\"}");
-        ReceiptReader.readOnPhone(getApplicationContext(), img, json -> {
-            // with Gemini on, the phone's reading is only the fallback if Gemini can't answer (offline, quota)
-            if (auto && json.contains("\"state\":\"ocr\"")) readGemini(json);
-            else toPage(json);
-        });
+        if (auto) {
+            // Gemini and the phone read at the same time; the phone's reading is the fallback
+            ReceiptReader.readBoth(getApplicationContext(), img, prefs().getString("gkey", ""), prefs().getString("gmodel", ""),
+                    m -> prefs().edit().putString("gmodel", m).apply(), this::toPage);
+        } else {
+            ReceiptReader.readOnPhone(getApplicationContext(), img, this::toPage);
+        }
     }
 
     private void readGemini() { readGemini(null); }

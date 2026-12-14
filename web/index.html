@@ -268,6 +268,18 @@ button.r:active{background:var(--glass)}
 .sum .r b.ok{color:var(--good)}.sum .r b.bad{color:var(--bad)}
 .scan-note{font-size:12px;color:var(--ink-3);line-height:1.4}
 #scanScrim .sheet{max-height:88%}
+/* reading in the background: ring on the scan button, then a tap-to-open banner */
+#scanBtn{position:relative}
+#scanBtn .ring{position:absolute;inset:-3px;border-radius:17px;border:2px solid transparent;pointer-events:none;opacity:0}
+#scanBtn.reading .ring{opacity:1;border-top-color:var(--gold);border-right-color:rgba(228,185,92,.35);animation:spin .9s linear infinite}
+#scanBtn .dot{display:none;position:absolute;z-index:2;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #000}
+#scanBtn.ready .dot{display:block}
+.scan-ban{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px);opacity:0;z-index:4;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:10px 14px;border-radius:16px;font-size:13.5px;font-weight:600;color:var(--ink);background:rgba(20,18,14,.92);border:1px solid rgba(228,185,92,.4);box-shadow:0 8px 30px rgba(0,0,0,.5);transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap}
+.scan-ban.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.scan-ban b{color:var(--gold);font-family:"Sora",sans-serif;font-weight:500}
+.scan-ban .go{color:var(--gold);margin-left:4px}
+.scan-ban.bad{border-color:rgba(255,122,138,.45)}
+.scan-ban .mini{width:14px;height:14px;border-radius:50%;border:2px solid rgba(228,185,92,.25);border-top-color:var(--gold);animation:spin .9s linear infinite;flex:0 0 14px}
 .txt-btn.ai{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
 .txt-btn.ai svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linejoin:round}
 #autoTgl{background:var(--glass);border:1px solid var(--edge-soft)}
@@ -310,7 +322,7 @@ button.r:active{background:var(--glass)}
   <header class="top">
     <div class="brand"><b>NRRL</b><span>Glass Calc</span></div>
     <div class="top-actions">
-      <button class="icon-btn glass" id="scanBtn" aria-label="Scan a receipt">
+      <button class="icon-btn glass" id="scanBtn" aria-label="Scan a receipt"><span class="ring"></span><span class="dot"></span>
         <svg viewBox="0 0 24 24"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
       </button>
       <button class="icon-btn glass" id="copyBtn" aria-label="Copy result">
@@ -390,6 +402,7 @@ button.r:active{background:var(--glass)}
     <div class="scan-body" id="scanBody"></div>
   </div>
 </div>
+<button class="scan-ban" id="scanBan" type="button"></button>
 <div class="toast glass" id="toast"></div>
 
 <script>
@@ -1163,7 +1176,7 @@ function renderScan(){
     return;
   }
   if(SC.view==="reading"){
-    b.innerHTML = `<div class="busy"><div class="spin"></div>${SC.engine==="gemini-wait" ? "Reading with Gemini…" : "Reading on your phone…"}</div>`;
+    b.innerHTML = `<div class="busy"><div class="spin"></div>${SC.engine==="gemini-wait" ? "Reading with Gemini…" : "Reading on your phone…"}<span class="scan-note">You can close this and keep calculating. It'll tell you when the bill is read.</span></div>`;
     return;
   }
   if(SC.view==="error"){
@@ -1226,14 +1239,24 @@ function renderScan(){
     <div class="scan-note">Tips: lay the bill flat, fill the frame, good light, no shadows.</div>
     <div class="small-acts">${SC.result ? '<button class="txt-btn" data-go="result">Show last scan</button>' : "<span></span>"}<button class="txt-btn ai" data-go="key">${ICON_AI}Gemini ${hasKey()?"settings":"(free)"}</button></div>`;
 }
-function openScan(){ if(SC.view!=="reading" && SC.view!=="result") SC.view = "start"; renderScan(); $("scanScrim").hidden = false; }
+function openScan(){ hideBan(); $("scanBtn").classList.remove("ready"); if(!["reading","result","error"].includes(SC.view)) SC.view = "start"; renderScan(); $("scanScrim").hidden = false; }
 function closeScan(){ $("scanScrim").hidden = true; if(SC.view==="key" || SC.view==="error") SC.view = SC.result ? "result" : "start"; }
 function askGemini(){
   if(!hasKey()){ SC.afterKey = true; SC.view = "key"; renderScan(); return; }
   NRRL.readAI();
 }
+/* Reading runs in the background: the sheet closes so the calculator stays usable,
+   the scan button spins, and a banner says when the bill is read. Tap it (or the scan button) to see it. */
+function scanBusy(on){ $("scanBtn").classList.toggle("reading", on); }
+function showBan(html, bad, ms){
+  const el = $("scanBan"); el.innerHTML = html; el.classList.toggle("bad", !!bad); el.classList.add("show");
+  clearTimeout(showBan._t); if(ms) showBan._t = setTimeout(()=>el.classList.remove("show"), ms);
+}
+function hideBan(){ clearTimeout(showBan._t); $("scanBan").classList.remove("show"); }
+$("scanBan").addEventListener("click", ()=>{ hideBan(); $("scanBtn").classList.remove("ready"); openScan(); });
 window.__nrrlScan = function(m){
   if(!m) return;
+  const wasOpen = !$("scanScrim").hidden;
   if(m.state==="reading"){
     if(m.engine==="gemini" && SC.view==="result"){ SC.prevEngine = SC.engine; }
     SC.view = "reading"; SC.engine = m.engine==="gemini" ? "gemini-wait" : "phone-wait";
@@ -1247,12 +1270,29 @@ window.__nrrlScan = function(m){
     setResult(r, "phone"); SC.result.geminiFailed = !!m.geminiError; buzz();
   }
   else if(m.state==="done"){ setResult(m.result || {}, "gemini"); buzz(); }
-  $("scanScrim").hidden = false; renderScan();
+  if(m.state==="reading"){
+    scanBusy(true); $("scanBtn").classList.remove("ready");
+    $("scanScrim").hidden = true;                     // keep calculating while it reads
+    showBan(`<span class="mini"></span>${m.engine==="gemini" ? "Reading the bill with Gemini…" : "Reading the bill…"}`, false, 2600);
+    return;
+  }
+  scanBusy(false);
+  if(m.state==="cancel"){ hideBan(); return; }
+  if(wasOpen){ renderScan(); return; }                // the user is already looking at the scanner
+  if(m.state==="error"){
+    showBan(`Couldn't read the bill <span class="go">See why ›</span>`, true, 8000);
+  }else if(SC.result){
+    const {t, n} = scanTotal(), R = SC.result;
+    showBan(R.unreadable || !n
+      ? `Couldn't read this handwriting <span class="go">Open ›</span>`
+      : `Bill read · ${n} figures · <b>${money(t)}</b> <span class="go">View ›</span>`, R.unreadable || !n, 10000);
+  }
+  $("scanBtn").classList.add("ready");
 };
 $("scanBtn").addEventListener("click", openScan);
 $("closeScan").addEventListener("click", closeScan);
 $("scanScrim").addEventListener("click", e=>{
-  if(e.target.id==="scanScrim"){ if(SC.view!=="reading") closeScan(); return; }
+  if(e.target.id==="scanScrim"){ closeScan(); return; }
   const src = e.target.closest("[data-src]");
   if(src){ NRRL.scan(src.dataset.src); return; }
   const go = e.target.closest("[data-go]");

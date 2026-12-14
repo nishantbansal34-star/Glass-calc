@@ -132,6 +132,59 @@ final class ReceiptReader {
         }, "receipt-prepare").start();
     }
 
+    /**
+     * Gemini and the phone read the same photo at the same time. Gemini's answer wins; if Gemini fails
+     * (offline, quota, timeout) the phone's reading is sent instead, with Gemini's error attached.
+     */
+    static void readBoth(Context ctx, Uri uri, String key, String knownModel,
+                         java.util.function.Consumer<String> saveModel, Callback cb) {
+        Handler main = new Handler(Looper.getMainLooper());
+        new Thread(() -> {
+            final Bitmap bmp;
+            try { bmp = prepare(ctx, uri); }
+            catch (Throwable e) { cb.done(error(e)); return; }
+            final Object lock = new Object();
+            final String[] phone = {null}, gem = {null};
+            final boolean[] sent = {false};
+            final Runnable settle = () -> {
+                String out = null;
+                synchronized (lock) {
+                    if (sent[0] || gem[0] == null) return;
+                    if (!gem[0].contains("\"state\":\"error\"")) out = gem[0];
+                    else if (phone[0] != null) {
+                        try {
+                            JSONObject err = new JSONObject(gem[0]);
+                            JSONObject ph = new JSONObject(phone[0]);
+                            if (ph.optString("state").equals("ocr")) {
+                                ph.put("geminiError", err.optString("error"));
+                                ph.put("geminiCode", err.optString("code"));
+                                out = ph.toString();
+                            } else out = gem[0];
+                        } catch (Exception ex) { out = gem[0]; }
+                    }
+                    if (out == null) return;
+                    sent[0] = true;
+                }
+                cb.done(out);
+            };
+            readWithGemini(ctx, key, knownModel, saveModel, json -> { synchronized (lock) { gem[0] = json; } settle.run(); });
+            main.post(() -> {
+                TextRecognizer rec = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+                rec.process(InputImage.fromBitmap(bmp, 0))
+                        .addOnSuccessListener(text -> {
+                            String j = wordsJson(text, bmp.getWidth(), bmp.getHeight());
+                            rec.close(); bmp.recycle();
+                            synchronized (lock) { phone[0] = j; } settle.run();
+                        })
+                        .addOnFailureListener(e -> {
+                            rec.close(); bmp.recycle();
+                            synchronized (lock) { phone[0] = error(new ScanError("other", "The phone couldn't read this photo either.")); }
+                            settle.run();
+                        });
+            });
+        }, "receipt-both").start();
+    }
+
     /** Every word with its box, confidence and the slant of its line; the page groups them into rows. */
     static String wordsJson(Text text, int w, int h) {
         JSONObject out = new JSONObject();
@@ -280,6 +333,25 @@ final class ReceiptReader {
     }
 
     private static JSONObject generate(String key, String model, String b64) throws Exception {
+        try { return generate(key, model, b64, true); }
+        catch (ScanError e) {
+            if (!"thinking".equals(e.code)) throw e;
+            return generate(key, model, b64, false);
+        }
+    }
+
+    /** Light thinking: enough to check qty x rate on each line, without the long default think. */
+    private static JSONObject thinking(String model) throws Exception {
+        String n = model.toLowerCase();
+        if (n.startsWith("gemini-2.5")) return new JSONObject().put("thinkingBudget", n.contains("lite") ? 0 : 512);
+        if (n.startsWith("gemini-2")) return null;                       // 2.0 models don't think
+        return new JSONObject().put("thinkingLevel", "low");             // Gemini 3 and newer
+    }
+
+    private static JSONObject generate(String key, String model, String b64, boolean light) throws Exception {
+        JSONObject gen = new JSONObject().put("responseMimeType", "application/json").put("temperature", 0);
+        JSONObject th = light ? thinking(model) : null;
+        if (th != null) gen.put("thinkingConfig", th);
         JSONObject body = new JSONObject()
                 .put("contents", new JSONArray().put(new JSONObject()
                         .put("role", "user")
@@ -287,9 +359,7 @@ final class ReceiptReader {
                                 .put(new JSONObject().put("inline_data", new JSONObject()
                                         .put("mime_type", "image/jpeg").put("data", b64)))
                                 .put(new JSONObject().put("text", PROMPT)))))
-                .put("generationConfig", new JSONObject()
-                        .put("responseMimeType", "application/json")
-                        .put("temperature", 0));
+                .put("generationConfig", gen);
         HttpURLConnection c = (HttpURLConnection) new URL(
                 "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent").openConnection();
         c.setRequestMethod("POST");
@@ -307,6 +377,7 @@ final class ReceiptReader {
         if (code >= 400) {
             String msg = "";
             try { msg = new JSONObject(text).getJSONObject("error").optString("message", ""); } catch (Exception ignored) {}
+            if (light && code == 400 && msg.toLowerCase().contains("think")) throw new ScanError("thinking", msg);
             if (code == 401 || code == 403 || msg.toLowerCase().contains("api key")) throw new ScanError("key", "Your Gemini key wasn't accepted. Check it in the scanner settings.");
             if (code == 429) throw new ScanError("busy", "Today's free Gemini scans are used up. Use the on-phone reading, or try again tomorrow.");
             if (code == 404) throw new ScanError("model", "That Gemini model isn't available.");
