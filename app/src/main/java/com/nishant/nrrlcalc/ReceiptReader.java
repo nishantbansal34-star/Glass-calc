@@ -193,7 +193,7 @@ final class ReceiptReader {
             try {
                 File f = lastPhoto(ctx);
                 if (!f.exists()) throw new ScanError("image", "Scan a receipt first.");
-                byte[] jpg = java.nio.file.Files.readAllBytes(f.toPath());
+                byte[] jpg = forUpload(f);
                 String b64 = Base64.encodeToString(jpg, Base64.NO_WRAP);
 
                 java.util.List<String> models = new java.util.ArrayList<>();
@@ -202,9 +202,16 @@ final class ReceiptReader {
                 if (models.isEmpty()) throw new ScanError("model", "No free Gemini model is available for this key.");
 
                 ScanError last = null;
+                int timeouts = 0;
                 for (String model : models) {
                     try {
-                        JSONObject result = generate(key, model, b64);
+                        JSONObject result;
+                        try { result = generate(key, model, b64); }
+                        catch (java.net.SocketTimeoutException t) {
+                            // slow network or a slow model: try the next (faster) model, but give up after two timeouts
+                            if (++timeouts >= 2) throw t;
+                            throw new ScanError("busy", "The connection timed out. Try again.");
+                        }
                         saveModel.accept(model);
                         JSONObject out = new JSONObject().put("state", "done").put("engine", "gemini").put("result", result);
                         cb.done(out.toString());
@@ -220,6 +227,18 @@ final class ReceiptReader {
                 cb.done(error(e));
             }
         }, "receipt-gemini").start();
+    }
+
+    /** The scan as a smaller JPEG for Gemini (1600 px is plenty for a bill and uploads faster on mobile data). */
+    private static byte[] forUpload(File f) throws Exception {
+        Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
+        if (b == null) return java.nio.file.Files.readAllBytes(f.toPath());
+        float s = Math.min(1f, 1600f / Math.max(b.getWidth(), b.getHeight()));
+        if (s < 1f) { Bitmap t = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * s), Math.round(b.getHeight() * s), true); if (t != b) b.recycle(); b = t; }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.JPEG, 85, out);
+        b.recycle();
+        return out.toByteArray();
     }
 
     /** Free-tier vision models on this key, best first: newest Flash, then Flash-Lite. */
@@ -275,7 +294,7 @@ final class ReceiptReader {
                 "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent").openConnection();
         c.setRequestMethod("POST");
         c.setConnectTimeout(20000);
-        c.setReadTimeout(120000);
+        c.setReadTimeout(75000);
         c.setDoOutput(true);
         c.setRequestProperty("content-type", "application/json");
         c.setRequestProperty("x-goog-api-key", key);

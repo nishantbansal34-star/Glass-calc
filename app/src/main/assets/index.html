@@ -1049,6 +1049,22 @@ function parseReceipt(words, W, H){
   const P = words.map(w=>{ const cx = w.x+w.w/2, cy = w.y+w.h/2; return {...w, cx: cx*ca-cy*sa, cy: cx*sa+cy*ca}; });
   const hs = P.map(w=>w.h).sort((a,b)=>a-b), mh = hs[hs.length>>1] || 20;
   P.sort((a,b)=>a.cy-b.cy);
+  // printed row numbers (1, 2, 3… down the # column) and numbered lines of a page showing at the edge:
+  // runs of small numbers counting up, one under the other. They are never amounts.
+  const chains = [];
+  P.forEach(w=>{
+    const m = /^(\d{1,2})[.)]?$/.exec(w.t); if(!m) return;
+    const v = +m[1]; let best = null, bd = Infinity;
+    for(const c of chains){
+      const l = c[c.length-1], dv = v - l.v, dy = w.cy - l.cy, dx = Math.abs(w.cx - l.cx);
+      if(dv>=1 && dv<=3 && dy>mh*0.5 && dy<mh*6*dv && dx<W*0.06 && dx<bd){ bd = dx; best = c; }
+    }
+    if(best) best.push({v, cy:w.cy, cx:w.cx, w}); else chains.push([{v, cy:w.cy, cx:w.cx, w}]);
+  });
+  const serial = new Set();
+  chains.forEach(c=>{ if(c.length>=4) c.forEach(e=>serial.add(e.w)); });
+  for(let i=P.length-1;i>=0;i--) if(serial.has(P[i])) P.splice(i,1);
+  if(!P.length) return {lines:[], written_total:null, note:"No amounts found on this bill."};
   const rows = [];
   for(const w of P){
     let best = null, bd = mh*0.6;
@@ -1111,7 +1127,12 @@ function parseReceipt(words, W, H){
     if(Math.abs(lastL.amount-rest) < 1){ written_total = lastL.amount; lines.pop(); }
   }
   lines.forEach(l=>delete l.right);
-  return {lines, written_total, note: lines.length ? "" : "Couldn't find amounts on this bill. Try Read with Gemini."};
+  // handwriting the phone can't read: most figures came out unsure. Say so instead of giving a made-up total.
+  const unsureN = lines.filter(l=>l.unsure).length;
+  const unreadable = lines.length>0 && unsureN >= Math.max(2, lines.length*0.5);
+  return {lines, written_total, unreadable,
+    note: !lines.length ? "Couldn't find amounts on this bill. Try Read with Gemini."
+      : unreadable ? "The phone couldn't read this handwriting: it only made out a few smudged figures, so none are ticked." : ""};
 }
 
 /* the value of a line: qty × rate when both are there (the written amount is only the check),
@@ -1136,8 +1157,8 @@ function setResult(r, engine){
     const mismatch = hasQR && w!=null && Math.abs(Math.abs(w) - Math.abs(q*rt)) > 0.5;
     lines.push({label: l.label||"", qty: hasQR?q:null, rate: hasQR?rt:null, written: w, value, mismatch, unsure: !!l.unsure || mismatch});
   });
-  SC.result = {lines, written_total: numOrNull(r && r.written_total), note: (r && r.note) || ""};
-  SC.engine = engine; SC.on = lines.map(()=>true); SC.useBill = lines.map(()=>false); SC.view = "result";
+  SC.result = {lines, written_total: numOrNull(r && r.written_total), note: (r && r.note) || "", unreadable: !!(r && r.unreadable)};
+  SC.engine = engine; SC.on = lines.map(()=>!SC.result.unreadable); SC.useBill = lines.map(()=>false); SC.view = "result";
 }
 function renderScan(){
   const b = $("scanBody");
@@ -1191,15 +1212,21 @@ function renderScan(){
         <div class="r"><span>${ok ? "Matches ✓" : (d>0 ? "Bill is higher by" : "Bill is lower by")}</span><b class="${ok?"ok":"bad"}">${ok ? "" : money(Math.abs(d))}</b></div>`;
     }
     const by = SC.engine==="gemini" ? "Read by Gemini" : "Read on your phone";
-    b.innerHTML = `<div class="small-acts"><span class="cnt">${by}</span>${SC.engine!=="gemini" ? `<button class="txt-btn ai" id="readAI">${ICON_AI}Read with Gemini</button>` : ""}</div>
+    const bad = SC.engine!=="gemini" && (R.unreadable || R.geminiFailed);
+    const head = bad
+      ? `<div class="err">${esc(R.note)}</div>
+         <button class="big-btn gold" id="readAI">${ICON_AI}${R.geminiFailed ? "Try Gemini again" : hasKey() ? "Read with Gemini" : "Read with Gemini (free key)"}</button>
+         ${R.geminiFailed && R.unreadable ? `<div class="scan-note">The phone couldn't read this handwriting either, so its figures below are unticked.</div>` : ""}`
+      : `<div class="small-acts"><span class="cnt">${by}</span>${SC.engine!=="gemini" ? `<button class="txt-btn ai" id="readAI">${ICON_AI}Read with Gemini</button>` : ""}</div>`;
+    b.innerHTML = `${head}
       ${L.length ? `<div class="lines">${rows}</div>` : `<div class="err">${esc(R.note || "No amounts found. Try a clearer, straight photo in good light.")}</div>`}
       <div class="sum">
         <div class="r"><span>Figures</span><b>${n}${n!==L.length?` of ${L.length}`:""}</b></div>
         <div class="r big"><span>Total${L.some(l=>l.qty!=null) && !SC.useBill.some(Boolean) ?" (qty × rate)":""}</span><b>${money(t)}</b></div>
         ${check}
       </div>
-      ${R.note && L.length ? `<div class="scan-note">${esc(R.note)}</div>` : ""}
-      ${SC.engine==="phone" && !hasKey() ? `<div class="scan-note"><b>Handwritten bill?</b> The phone reader handles printed bills best. Add a free Gemini key (1 minute) for handwriting.</div>` : ""}
+      ${R.note && L.length && !bad ? `<div class="scan-note">${esc(R.note)}</div>` : ""}
+      ${SC.engine==="phone" && !hasKey() && !bad ? `<div class="scan-note"><b>Handwritten bill?</b> The phone reader handles printed bills best. Add a free Gemini key (1 minute) for handwriting.</div>` : ""}
       <div class="scan-note">Tap a line to leave it out. Orange figures may be misread: check them against the bill${SC.engine!=="gemini" ? ", or tap Read with Gemini for a better read" : ""}.</div>
       <button class="big-btn gold" id="toCalc" ${n?"":"disabled"}>Put ${n} figures in Calc</button>
       <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Scan another</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>`;
@@ -1230,8 +1257,8 @@ window.__nrrlScan = function(m){
   else if(m.state==="ocr"){
     if(SC.engine==="gemini-wait" && !m.geminiError) return;   // Gemini is reading this photo; its answer wins
     const r = parseReceipt(m.words, m.w, m.h);
-    if(m.geminiError) r.note = "Gemini couldn't read it (" + m.geminiError + ") Showing the phone's reading instead.";
-    setResult(r, "phone"); buzz();
+    if(m.geminiError) r.note = "Gemini couldn't read it: " + m.geminiError + (r.unreadable ? "" : " Showing the phone's reading instead.");
+    setResult(r, "phone"); SC.result.geminiFailed = !!m.geminiError; buzz();
   }
   else if(m.state==="done"){ setResult(m.result || {}, "gemini"); buzz(); }
   $("scanScrim").hidden = false; renderScan();
