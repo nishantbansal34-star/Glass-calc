@@ -297,6 +297,22 @@ button.r:active{background:var(--glass)}
 #autoTgl .nm,#fastTgl .nm{white-space:normal}
 #autoTgl:not(.on) .nm,#fastTgl:not(.on) .nm{opacity:1;text-decoration:none}
 #fastTgl.on{border-color:rgba(228,185,92,.5)}
+/* fixing a misread line */
+.ln .pen{flex:0 0 32px;height:32px;margin:-6px -4px -6px 0;border-radius:10px;display:grid;place-items:center}
+.ln .pen svg{width:16px;height:16px;stroke:var(--ink-3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ln.unsure .pen svg{stroke:#FFB86B}
+.ln .pen:active{background:var(--glass)}
+.ed{padding:10px;border-radius:14px;background:rgba(228,185,92,.07);border:1px solid rgba(228,185,92,.4);display:flex;flex-direction:column;gap:8px}
+.ed .row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}
+.ed label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--ink-3);font-weight:600}
+.ed input{width:100%;min-width:0;padding:10px;border-radius:11px;border:1px solid var(--edge-soft);background:rgba(0,0,0,.45);color:var(--ink);font:400 16px "Sora",sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text;outline:none}
+.ed input:focus{border-color:rgba(228,185,92,.6)}
+.ed input.nm-in{font:500 15px "Figtree",sans-serif}
+.ed .acts{display:flex;gap:8px;justify-content:flex-end}
+.ed .acts button{padding:9px 16px;border-radius:12px;font-weight:600;font-size:14px;border:1px solid var(--edge-soft);background:var(--glass)}
+.ed .acts .save{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+.ed .acts .del{margin-right:auto;color:#FFC2CA;border-color:rgba(255,122,138,.3)}
+.add-ln{align-self:flex-start;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:600;color:var(--gold);border:1px dashed rgba(228,185,92,.45)}
 
 @media (max-height:680px){
   .main{font-size:44px}.main.m2{font-size:38px}.main.m3{font-size:32px}.main.m4{font-size:27px}.main.m5{font-size:23px}.main.m6{font-size:20px}
@@ -1024,7 +1040,8 @@ $("hist").addEventListener("click", e=>{
    Reads on the phone (ML Kit, free, offline): the app sends back each word and where it sits,
    and parseReceipt() below turns rows into line amounts. "Read with Gemini" (free Google key)
    gives a better read of messy handwriting. Ticked lines go into Calc as a + b + c. */
-const SC = { view:"start", result:null, engine:"", on:[], useBill:[], error:"", code:"", afterKey:false };
+const SC = { view:"start", result:null, engine:"", on:[], useBill:[], error:"", code:"", afterKey:false, edit:-1 };
+const ICON_PEN = '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
 const inApp = () => !!(window.NRRL && NRRL.scan);
 const hasKey = () => { try{ return !!NRRL.hasKey(); }catch(e){ return false; } };
 const getAuto = () => { try{ return !!NRRL.getAuto(); }catch(e){ return false; } };
@@ -1174,8 +1191,34 @@ function setResult(r, engine){
     lines.push({label: l.label||"", qty: hasQR?q:null, rate: hasQR?rt:null, written: w, value, mismatch, unsure: !!l.unsure || mismatch});
   });
   SC.result = {lines, written_total: numOrNull(r && r.written_total), note: (r && r.note) || "", unreadable: !!(r && r.unreadable)};
-  SC.engine = engine; SC.on = lines.map(()=>!SC.result.unreadable); SC.useBill = lines.map(()=>false); SC.view = "result";
+  SC.engine = engine; SC.edit = -1; SC.on = lines.map(()=>!SC.result.unreadable); SC.useBill = lines.map(()=>false); SC.view = "result";
 }
+/* fixing a line by hand: qty × rate fills the amount; a typed amount alone is used as it is */
+const numIn = id => { const v = ($(id)||{}).value; if(v==null) return null; const t = String(v).replace(/[,\s₹]/g,"").replace("−","-"); return t==="" || !isFinite(+t) ? null : +t; };
+function saveEdit(){
+  const R = SC.result || (SC.result = {lines:[], written_total:null, note:""});
+  const i = SC.edit, q = numIn("edQ"), r = numIn("edR"), a = numIn("edA");
+  const name = (($("edName")||{}).value||"").trim();
+  const hasQR = q!=null && r!=null && q!==0 && r!==0;
+  const value = hasQR ? clean(q*r) : a;
+  if(value==null || value===0){ toast("Type an amount, or qty and rate"); return; }
+  const line = {label:name, qty: hasQR?q:null, rate: hasQR?r:null, written: a!=null ? a : value, value, mismatch:false, unsure:false, edited:true};
+  if(i >= R.lines.length){ R.lines.push(line); SC.on.push(true); SC.useBill.push(false); }
+  else { R.lines[i] = line; SC.on[i] = true; SC.useBill[i] = false; }
+  R.unreadable = false; SC.edit = -1; buzz(); renderScan();
+}
+function removeLine(i){
+  const R = SC.result; if(!R) return;
+  R.lines.splice(i,1); SC.on.splice(i,1); SC.useBill.splice(i,1); SC.edit = -1; buzz(); renderScan();
+}
+document.addEventListener("input", e=>{
+  if(e.target.id!=="edQ" && e.target.id!=="edR") return;
+  const q = numIn("edQ"), r = numIn("edR");
+  if(q!=null && r!=null) $("edA").value = clean(q*r);
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="Enter" && e.target.closest && e.target.closest(".ed")){ e.preventDefault(); saveEdit(); }
+}, true);
 function renderScan(){
   const b = $("scanBody");
   if(!inApp()){
@@ -1205,7 +1248,17 @@ function renderScan(){
   }
   if(SC.view==="result" && SC.result){
     const R = SC.result, L = R.lines || [];
+    const edRow = (l,i) => `<div class="ed" data-ed="${i}">
+        <label>Item<input class="nm-in" id="edName" value="${esc(l ? l.label : "")}" placeholder="Line ${i+1}" autocomplete="off"></label>
+        <div class="row">
+          <label>Qty<input id="edQ" inputmode="decimal" value="${l && l.qty!=null ? l.qty : ""}" placeholder="–"></label>
+          <label>Rate<input id="edR" inputmode="decimal" value="${l && l.rate!=null ? l.rate : ""}" placeholder="–"></label>
+          <label>Amount ₹<input id="edA" inputmode="decimal" value="${l ? Math.abs(l.qty!=null ? l.value : (l.written!=null ? l.written : l.value)) : ""}"></label>
+        </div>
+        <div class="acts">${l ? '<button class="del" id="edDel">Remove</button>' : ""}<button id="edCancel">Cancel</button><button class="save" id="edSave">Save</button></div>
+      </div>`;
     const rows = L.map((l,i)=>{
+      if(SC.edit===i) return edRow(l,i);
       const v = lineVal(l,i);
       let sub = "";
       if(l.qty!=null){
@@ -1216,8 +1269,8 @@ function renderScan(){
           : `<small${l.unsure?' class="warn"':""}>${l.unsure?"Check · ":""}${fmt(l.qty)} × ${fmt(l.rate)}</small>`;
       }else if(l.unsure) sub = `<small class="warn">Check this figure</small>`;
       return `<div class="ln${SC.on[i]?" on":""}${l.unsure?" unsure":""}" data-ln="${i}" role="button" tabindex="0"><span class="tick">${TICK}</span>
-        <span class="nm">${esc(l.label)||`Line ${i+1}`}${sub}</span><span class="amt">${v<0?"−":""}₹${fmt(Math.abs(v))}</span></div>`;
-    }).join("");
+        <span class="nm">${esc(l.label)||`Line ${i+1}`}${sub}</span><span class="amt">${v<0?"−":""}₹${fmt(Math.abs(v))}</span><button class="pen" data-edit="${i}" aria-label="Fix this line">${ICON_PEN}</button></div>`;
+    }).join("") + (SC.edit===L.length ? edRow(null, L.length) : `<button class="add-ln" data-edit="${L.length}">+ Add a missed line</button>`);
     const {t, n, billSum} = scanTotal();
     const wt = R.written_total;
     let check = "";
@@ -1235,7 +1288,7 @@ function renderScan(){
          ${R.geminiFailed && R.unreadable ? `<div class="scan-note">The phone couldn't read this handwriting either, so its figures below are unticked.</div>` : ""}`
       : `<div class="small-acts"><span class="cnt">${by}</span>${SC.engine!=="gemini" ? `<button class="txt-btn ai" id="readAI">${ICON_AI}Read with Gemini</button>` : ""}</div>`;
     b.innerHTML = `${head}
-      ${L.length ? `<div class="lines">${rows}</div>` : `<div class="err">${esc(R.note || "No amounts found. Try a clearer, straight photo in good light.")}</div>`}
+      ${L.length || SC.edit>=0 ? `<div class="lines">${rows}</div>` : `<div class="err">${esc(R.note || "No amounts found. Try a clearer, straight photo in good light.")}</div>`}
       <div class="sum">
         <div class="r"><span>Figures</span><b>${n}${n!==L.length?` of ${L.length}`:""}</b></div>
         <div class="r big"><span>Total${L.some(l=>l.qty!=null) && !SC.useBill.some(Boolean) ?" (qty × rate)":""}</span><b>${money(t)}</b></div>
@@ -1243,7 +1296,7 @@ function renderScan(){
       </div>
       ${R.note && L.length && !bad ? `<div class="scan-note">${esc(R.note)}</div>` : ""}
       ${SC.engine==="phone" && !hasKey() && !bad ? `<div class="scan-note"><b>Handwritten bill?</b> The phone reader handles printed bills best. Add a free Gemini key (1 minute) for handwriting.</div>` : ""}
-      <div class="scan-note">Tap a line to leave it out. Orange figures may be misread: check them against the bill${SC.engine!=="gemini" ? ", or tap Read with Gemini for a better read" : ""}.</div>
+      <div class="scan-note">Tap a line to leave it out, or the pencil to fix a figure. Orange figures may be misread: check them against the bill${SC.engine!=="gemini" ? ", or tap Read with Gemini for a better read" : ""}.</div>
       <button class="big-btn gold" id="toCalc" ${n?"":"disabled"}>Put ${n} figures in Calc</button>
       ${hasKey() ? fastTgl() : ""}
       <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Scan another</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>`;
@@ -1328,6 +1381,12 @@ $("scanScrim").addEventListener("click", e=>{
     SC.view = SC.result ? "result" : "start"; renderScan(); return;
   }
   if(e.target.closest("#delKey")){ NRRL.setKey(""); NRRL.setAuto(false); toast("Key removed"); renderScan(); return; }
+  const pen = e.target.closest("[data-edit]");
+  if(pen){ SC.edit = +pen.dataset.edit; renderScan(); const f = $("edA"); if(f){ f.focus(); f.select(); } return; }
+  if(e.target.closest("#edCancel")){ SC.edit = -1; renderScan(); return; }
+  if(e.target.closest("#edDel")){ removeLine(SC.edit); return; }
+  if(e.target.closest("#edSave")){ saveEdit(); return; }
+  if(e.target.closest("[data-ed]")) return;      // taps inside the editor don't tick or untick
   const alt = e.target.closest("[data-alt]");
   if(alt){ const i = +alt.dataset.alt; SC.useBill[i] = !SC.useBill[i]; buzz(); renderScan(); return; }
   const ln = e.target.closest("[data-ln]");
