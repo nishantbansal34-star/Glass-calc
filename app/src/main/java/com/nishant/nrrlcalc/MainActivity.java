@@ -187,8 +187,9 @@ public class MainActivity extends Activity {
         toPage(auto ? "{\"state\":\"reading\",\"engine\":\"gemini\"}" : "{\"state\":\"reading\",\"engine\":\"phone\"}");
         if (auto) {
             // Gemini and the phone read at the same time; the phone's reading is the fallback
-            ReceiptReader.readBoth(getApplicationContext(), img, prefs().getString("gkey", ""), prefs().getString("gmodel", ""),
-                    m -> prefs().edit().putString("gmodel", m).apply(), this::toPage);
+            ReceiptReader.fast = prefs().getBoolean("fast", false);
+            ReceiptReader.readBoth(getApplicationContext(), img, prefs().getString("gkey", ""), prefs().getString(modelPref(), ""),
+                    m -> prefs().edit().putString(modelPref(), m).apply(), this::toPage);
         } else {
             ReceiptReader.readOnPhone(getApplicationContext(), img, this::toPage);
         }
@@ -196,13 +197,17 @@ public class MainActivity extends Activity {
 
     private void readGemini() { readGemini(null); }
 
+    /** the model that worked last, remembered separately for normal and fast mode */
+    private String modelPref() { return prefs().getBoolean("fast", false) ? "gmodelf" : "gmodel"; }
+
     /** phoneJson: the phone's reading of the same photo, shown instead if Gemini fails */
     private void readGemini(final String phoneJson) {
         String key = prefs().getString("gkey", "");
         if (key.isEmpty()) { toPage("{\"state\":\"error\",\"code\":\"key\",\"error\":\"Add your free Gemini key first.\"}"); return; }
         toPage("{\"state\":\"reading\",\"engine\":\"gemini\"}");
-        ReceiptReader.readWithGemini(getApplicationContext(), key, prefs().getString("gmodel", ""),
-                m -> prefs().edit().putString("gmodel", m).apply(), json -> {
+        ReceiptReader.fast = prefs().getBoolean("fast", false);
+        ReceiptReader.readWithGemini(getApplicationContext(), key, prefs().getString(modelPref(), ""),
+                m -> prefs().edit().putString(modelPref(), m).apply(), json -> {
                     if (phoneJson != null && json.contains("\"state\":\"error\"")) {
                         try {
                             org.json.JSONObject err = new org.json.JSONObject(json);
@@ -278,7 +283,7 @@ public class MainActivity extends Activity {
         public void setKey(String key) {
             String k = key == null ? "" : key.trim();
             // handwritten bills need Gemini, so a new key turns on "read every scan with Gemini"
-            prefs().edit().putString("gkey", k).putBoolean("auto", !k.isEmpty()).remove("gmodel").remove("key").apply();
+            prefs().edit().putString("gkey", k).putBoolean("auto", !k.isEmpty()).remove("gmodel").remove("gmodelf").remove("key").apply();
         }
 
         /** read every scan with Gemini too (when a key is saved) */
@@ -287,6 +292,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setAuto(boolean on) { prefs().edit().putBoolean("auto", on).apply(); }
+
+        /** fast mode for Gemini scans: quicker, numbers only */
+        @JavascriptInterface
+        public boolean getFast() { return prefs().getBoolean("fast", false); }
+
+        @JavascriptInterface
+        public void setFast(boolean on) { prefs().edit().putBoolean("fast", on).apply(); }
 
         /** re-read the last scanned photo with Gemini */
         @JavascriptInterface

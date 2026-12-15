@@ -40,6 +40,9 @@ final class ReceiptReader {
 
     private static final int MAX_SIDE = 2048;
 
+    /** Fast mode: smaller photo, Flash-Lite first, almost no thinking, no item names. Quicker, a bit less careful. */
+    static volatile boolean fast = false;
+
     interface Callback { void done(String json); }
 
     private ReceiptReader() {}
@@ -286,10 +289,10 @@ final class ReceiptReader {
     private static byte[] forUpload(File f) throws Exception {
         Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath());
         if (b == null) return java.nio.file.Files.readAllBytes(f.toPath());
-        float s = Math.min(1f, 1600f / Math.max(b.getWidth(), b.getHeight()));
+        float s = Math.min(1f, (fast ? 1100f : 1600f) / Math.max(b.getWidth(), b.getHeight()));
         if (s < 1f) { Bitmap t = Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * s), Math.round(b.getHeight() * s), true); if (t != b) b.recycle(); b = t; }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
-        b.compress(Bitmap.CompressFormat.JPEG, 85, out);
+        b.compress(Bitmap.CompressFormat.JPEG, fast ? 80 : 85, out);
         b.recycle();
         return out.toByteArray();
     }
@@ -325,6 +328,11 @@ final class ReceiptReader {
             found.add(new String[]{name, String.valueOf(rank)});
         }
         found.sort((a, b) -> Double.compare(Double.parseDouble(b[1]), Double.parseDouble(a[1])));
+        if (fast) {   // Flash-Lite answers quickest: newest Lite first, then the rest in the same order
+            java.util.List<String[]> lite = new java.util.ArrayList<>(), rest = new java.util.ArrayList<>();
+            for (String[] f : found) (f[0].contains("lite") ? lite : rest).add(f);
+            found.clear(); found.addAll(lite); found.addAll(rest);
+        }
         java.util.List<String> out = new java.util.ArrayList<>();
         for (String[] f : found) { if (out.size() < 4) out.add(f[0]); }
         // make sure a Flash-Lite model is in the list as a fallback (bigger free daily quota)
@@ -343,9 +351,9 @@ final class ReceiptReader {
     /** Light thinking: enough to check qty x rate on each line, without the long default think. */
     private static JSONObject thinking(String model) throws Exception {
         String n = model.toLowerCase();
-        if (n.startsWith("gemini-2.5")) return new JSONObject().put("thinkingBudget", n.contains("lite") ? 0 : 512);
+        if (n.startsWith("gemini-2.5")) return new JSONObject().put("thinkingBudget", (fast || n.contains("lite")) ? 0 : 512);
         if (n.startsWith("gemini-2")) return null;                       // 2.0 models don't think
-        return new JSONObject().put("thinkingLevel", "low");             // Gemini 3 and newer
+        return new JSONObject().put("thinkingLevel", fast ? "minimal" : "low");   // Gemini 3 and newer
     }
 
     private static JSONObject generate(String key, String model, String b64, boolean light) throws Exception {
@@ -358,7 +366,8 @@ final class ReceiptReader {
                         .put("parts", new JSONArray()
                                 .put(new JSONObject().put("inline_data", new JSONObject()
                                         .put("mime_type", "image/jpeg").put("data", b64)))
-                                .put(new JSONObject().put("text", PROMPT)))))
+                                .put(new JSONObject().put("text", fast ? PROMPT +
+                                        "\nFAST MODE: only the numbers matter. Set every label to \"\" and note to \"\"." : PROMPT)))))
                 .put("generationConfig", gen);
         HttpURLConnection c = (HttpURLConnection) new URL(
                 "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent").openConnection();

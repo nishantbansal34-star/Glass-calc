@@ -282,9 +282,10 @@ button.r:active{background:var(--glass)}
 .scan-ban .mini{width:14px;height:14px;border-radius:50%;border:2px solid rgba(228,185,92,.25);border-top-color:var(--gold);animation:spin .9s linear infinite;flex:0 0 14px}
 .txt-btn.ai{display:inline-flex;align-items:center;gap:6px;color:var(--gold)}
 .txt-btn.ai svg{width:15px;height:15px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linejoin:round}
-#autoTgl{background:var(--glass);border:1px solid var(--edge-soft)}
-#autoTgl .nm{white-space:normal}
-#autoTgl:not(.on) .nm{opacity:1;text-decoration:none}
+#autoTgl,#fastTgl{background:var(--glass);border:1px solid var(--edge-soft)}
+#autoTgl .nm,#fastTgl .nm{white-space:normal}
+#autoTgl:not(.on) .nm,#fastTgl:not(.on) .nm{opacity:1;text-decoration:none}
+#fastTgl.on{border-color:rgba(228,185,92,.5)}
 
 @media (max-height:680px){
   .main{font-size:44px}.main.m2{font-size:38px}.main.m3{font-size:32px}.main.m4{font-size:27px}.main.m5{font-size:23px}.main.m6{font-size:20px}
@@ -1013,6 +1014,8 @@ const SC = { view:"start", result:null, engine:"", on:[], useBill:[], error:"", 
 const inApp = () => !!(window.NRRL && NRRL.scan);
 const hasKey = () => { try{ return !!NRRL.hasKey(); }catch(e){ return false; } };
 const getAuto = () => { try{ return !!NRRL.getAuto(); }catch(e){ return false; } };
+const getFast = () => { try{ return !!NRRL.getFast(); }catch(e){ return false; } };
+const fastTgl = () => `<button class="ln${getFast()?" on":""}" id="fastTgl"><span class="tick">${TICK}</span><span class="nm">⚡ Fast mode<small>About twice as quick, numbers only. Check orange figures.</small></span></button>`;
 const esc = t => String(t==null?"":t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ICON_CAM = '<svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>';
 const ICON_PIC = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9.5" cy="9.5" r="1.8"/><path d="M20 15.5l-4.5-4.5L6 20"/></svg>';
@@ -1170,13 +1173,13 @@ function renderScan(){
       <p class="scan-lead">Open <a class="link" data-url="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>, sign in with Google, tap <b>Create API key</b>, copy it and paste it here. It's saved only on this phone.</p>
       <input class="key-in" id="keyIn" type="password" placeholder="AIza…" autocomplete="off" autocapitalize="off" spellcheck="false">
       <button class="big-btn gold" id="saveKey">Save key</button>
-      ${hasKey() ? `<button class="ln${getAuto()?" on":""}" id="autoTgl"><span class="tick">${TICK}</span><span class="nm">Read every scan with Gemini<small>Otherwise only when you tap Read with Gemini</small></span></button>` : ""}
+      ${hasKey() ? `<button class="ln${getAuto()?" on":""}" id="autoTgl"><span class="tick">${TICK}</span><span class="nm">Read every scan with Gemini<small>Otherwise only when you tap Read with Gemini</small></span></button>${fastTgl()}` : ""}
       <div class="scan-note">The free key allows a limited number of scans a day. Google may use photos sent on the free key to improve its products, so the on-phone reading is the private choice.</div>
       <div class="small-acts">${hasKey() ? '<button class="txt-btn danger" id="delKey">Remove key</button>' : "<span></span>"}<button class="txt-btn" data-go="${SC.result?"result":"start"}">Back</button></div>`;
     return;
   }
   if(SC.view==="reading"){
-    b.innerHTML = `<div class="busy"><div class="spin"></div>${SC.engine==="gemini-wait" ? "Reading with Gemini…" : "Reading on your phone…"}<span class="scan-note">You can close this and keep calculating. It'll tell you when the bill is read.</span></div>`;
+    b.innerHTML = `<div class="busy"><div class="spin"></div>${SC.engine==="gemini-wait" ? (getFast() ? "⚡ Reading fast with Gemini…" : "Reading with Gemini…") : "Reading on your phone…"}<span class="scan-note">You can close this and keep calculating. It'll tell you when the bill is read.</span></div>`;
     return;
   }
   if(SC.view==="error"){
@@ -1228,12 +1231,13 @@ function renderScan(){
       ${SC.engine==="phone" && !hasKey() && !bad ? `<div class="scan-note"><b>Handwritten bill?</b> The phone reader handles printed bills best. Add a free Gemini key (1 minute) for handwriting.</div>` : ""}
       <div class="scan-note">Tap a line to leave it out. Orange figures may be misread: check them against the bill${SC.engine!=="gemini" ? ", or tap Read with Gemini for a better read" : ""}.</div>
       <button class="big-btn gold" id="toCalc" ${n?"":"disabled"}>Put ${n} figures in Calc</button>
+      ${hasKey() ? fastTgl() : ""}
       <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Scan another</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>`;
     return;
   }
   b.innerHTML = `<p class="scan-lead">Take a photo of a bill, even a handwritten one. You'll get every line amount, the <b>count</b> and the <b>total</b>, checked against the total written on the bill. <b>Free</b>, read on your phone.</p>
     <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Take photo</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>
-    ${hasKey() ? `<div class="scan-note">Gemini reads every scan (free key saved). Change it in Gemini settings.</div>`
+    ${hasKey() ? `${fastTgl()}<div class="scan-note">Gemini reads every scan (free key saved). Change it in Gemini settings.</div>`
       : `<button class="big-btn gold" data-go="key">${ICON_AI}For handwritten bills: add free Gemini key</button>
          <div class="scan-note">Without a key the phone reads the bill offline. That works for printed bills, but not for most handwriting.</div>`}
     <div class="scan-note">Tips: lay the bill flat, fill the frame, good light, no shadows.</div>
@@ -1273,7 +1277,7 @@ window.__nrrlScan = function(m){
   if(m.state==="reading"){
     scanBusy(true); $("scanBtn").classList.remove("ready");
     $("scanScrim").hidden = true;                     // keep calculating while it reads
-    showBan(`<span class="mini"></span>${m.engine==="gemini" ? "Reading the bill with Gemini…" : "Reading the bill…"}`, false, 2600);
+    showBan(`<span class="mini"></span>${m.engine==="gemini" ? (getFast() ? "⚡ Reading the bill fast…" : "Reading the bill with Gemini…") : "Reading the bill…"}`, false, 2600);
     return;
   }
   scanBusy(false);
@@ -1300,6 +1304,7 @@ $("scanScrim").addEventListener("click", e=>{
   const url = e.target.closest("[data-url]");
   if(url){ if(NRRL.openUrl) NRRL.openUrl(url.dataset.url); return; }
   if(e.target.closest("#readAI")){ askGemini(); return; }
+  if(e.target.closest("#fastTgl")){ const on = !getFast(); NRRL.setFast(on); buzz(); toast(on ? "Fast mode on" : "Fast mode off"); renderScan(); return; }
   if(e.target.closest("#autoTgl")){ NRRL.setAuto(!getAuto()); buzz(); renderScan(); return; }
   if(e.target.closest("#saveKey")){
     const v = ($("keyIn").value||"").trim();
