@@ -420,6 +420,97 @@ html.lite .icon-btn.quick::after{animation:none;opacity:0}
 .scrim.leave{background:rgba(0,0,0,0);pointer-events:none}
 .scrim.leave .sheet{transform:translateY(60px);opacity:0;transition:transform .22s cubic-bezier(.4,0,1,1),opacity .2s ease}
 @media (prefers-reduced-motion: reduce){.scrim .sheet{transition:none}}
+
+/* ===== Pay: Orbe Pay UPI QR inside the calculator ===== */
+#payScrim .sheet{max-height:92%}
+.pay{--p-mut:rgba(245,245,247,.58);--p-c:#2C4A7A;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:4px}
+.pay .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--p-mut)}
+.pay .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pcards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}
+.pcards::-webkit-scrollbar{display:none}
+.vcard{--k:#2C4A7A;flex:0 0 auto;width:150px;height:90px;border-radius:16px;position:relative;overflow:hidden;text-align:left;padding:12px 13px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;scroll-snap-align:start;
+  background:linear-gradient(118deg,transparent 32%,rgba(255,255,255,.16) 46%,rgba(255,255,255,0) 60%),radial-gradient(130% 110% at 0% 0%,color-mix(in srgb,var(--k) 70%,#fff 18%),transparent 62%),linear-gradient(140deg,color-mix(in srgb,var(--k) 72%,#000),color-mix(in srgb,var(--k) 22%,#050507));
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);transition:transform .2s,box-shadow .25s,border-color .25s}
+.vcard:active{transform:scale(.97)}
+.vcard .top{display:flex;align-items:center;justify-content:space-between}
+.vcard .chipdot{width:22px;height:16px;border-radius:4px;background:linear-gradient(135deg,#F3DFB4,#A9834E);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.vcard .tick{width:18px;height:18px;border-radius:50%;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;opacity:0;transform:scale(.6);transition:.25s}
+.vcard .tick svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:1.8}
+.vcard b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcard small{display:block;font-size:10.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcard[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 1px rgba(var(--acc),.3),0 10px 30px -12px rgba(var(--acc),.6)}
+.vcard[aria-pressed="true"] .tick{opacity:1;transform:none}
+.vcard.add{background:var(--glass);border:1px dashed var(--edge-soft);color:var(--p-mut);align-items:center;justify-content:center;gap:4px;width:110px;font-size:13px}
+.vcard.add span{font-size:24px;font-weight:300;line-height:1;color:var(--ink)}
+.pwarn{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;line-height:1.4;padding:9px 12px;border-radius:14px;background:rgba(255,170,60,.1);border:1px solid rgba(255,170,60,.35);color:#FFD9A8}
+.pwarn i{font-style:normal;color:#FFAA3C}
+.pamt{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:6px 0 2px;font-family:"Sora",sans-serif;font-weight:300}
+.pamt .rs{color:var(--gold);font-size:30px}
+.pamt input{all:unset;width:7ch;min-width:3ch;max-width:100%;font-size:46px;text-align:center;color:var(--ink);letter-spacing:-.02em;caret-color:var(--gold)}
+.pamt input::placeholder{color:rgba(245,245,247,.25)}
+.pchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pchips::-webkit-scrollbar{display:none}
+.pchip{flex:none;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--edge-soft);background:var(--glass);color:var(--ink)}
+.pchip.calc{border-color:rgba(var(--acc),.55);color:var(--gold)}
+.pnote{align-self:center;padding:7px 14px;border-radius:999px;font-size:13px;border:1px dashed var(--edge-soft);color:var(--p-mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pnote.has{border-style:solid;color:var(--ink)}
+.pay .big-btn:disabled{opacity:.45}
+.pay .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pay .duo .big-btn{flex-direction:row;justify-content:center;padding:13px 8px}
+.pay .big-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pass{position:relative;border-radius:26px;padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;
+  background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.02) 55%,rgba(255,255,255,.035));
+  border:1px solid var(--edge-soft);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 30px 70px -40px color-mix(in srgb,var(--p-c) 85%,transparent),0 0 60px -30px rgba(var(--acc),.4);
+  touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pass.settle{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .28s}
+.pass.inR{animation:pInR .4s cubic-bezier(.2,.8,.2,1)}
+.pass.inL{animation:pInL .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes pInR{from{transform:translateX(65%) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pInL{from{transform:translateX(-65%) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.pass .mini{display:flex;align-items:center;gap:9px;min-width:0}
+.pass .mini i{width:30px;height:20px;border-radius:5px;flex:none;border:1px solid rgba(255,255,255,.18);background:linear-gradient(118deg,transparent 35%,rgba(255,255,255,.25) 50%,transparent 62%),linear-gradient(140deg,color-mix(in srgb,var(--p-c) 75%,#fff 10%),color-mix(in srgb,var(--p-c) 30%,#000))}
+.pass .mini span{font-size:13.5px;color:var(--p-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.upi-tag{font-size:11px;letter-spacing:.18em;color:var(--p-mut);border:1px solid var(--edge-soft);padding:3px 8px;border-radius:999px}
+.p-amt{font-family:"Sora",sans-serif;font-weight:300;font-size:clamp(40px,12vw,54px);letter-spacing:-.03em;line-height:1;overflow-wrap:anywhere}
+.p-amt .rs{color:var(--gold);font-size:.7em;margin-right:4px}
+.p-to{color:var(--p-mut);font-size:15px;margin-top:-4px;overflow-wrap:anywhere}
+.p-to b{color:var(--ink);font-weight:600}
+.p-note{align-self:flex-start;font-size:12.5px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--edge-soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qtile{align-self:center;background:#fff;border-radius:22px;padding:14px;box-shadow:0 0 0 1px rgba(var(--acc),.5),0 18px 50px -18px rgba(var(--acc),.55)}
+.qbox{width:min(230px,60vw);aspect-ratio:1;display:grid;place-items:center;color:#555;font-size:13px;text-align:center}
+.qbox canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.qtile.reveal .qbox{animation:pQr .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes pQr{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.p-vpa{text-align:center;font-size:12.5px;opacity:.85;overflow-wrap:anywhere;letter-spacing:.02em}
+.p-apps{text-align:center;font-size:12px;color:var(--p-mut)}
+.pdots{display:flex;justify-content:center;gap:6px}
+.pdots button{width:6px;height:6px;padding:0;border-radius:999px;background:rgba(255,255,255,.22);transition:width .25s,background .25s}
+.pdots button[aria-current="true"]{width:20px;background:linear-gradient(90deg,var(--gold-b),var(--gold))}
+.phint{margin:-4px 0 0;text-align:center;font-size:11.5px;color:var(--p-mut)}
+.pform{display:flex;flex-direction:column;gap:12px}
+.pform label{display:flex;flex-direction:column;gap:6px;font-size:12px;letter-spacing:.04em;color:var(--p-mut)}
+.pform input{font:inherit;font-size:16px;color:var(--ink);padding:12px 14px;border-radius:14px;border:1px solid var(--edge-soft);background:rgba(255,255,255,.05);outline:none;letter-spacing:0}
+.pform input:focus{border-color:rgba(var(--acc),.7)}
+.pform .tip{margin:0;font-size:12.5px;color:var(--p-mut);line-height:1.45}
+.pform .err{margin:0;font-size:13px;color:var(--bad);min-height:0}
+.pform .err:empty{display:none}
+.pform .acts3{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pform .acts3 .txt-btn{padding:10px 16px;font-size:14px}
+.pform .acts3 .solid{background:linear-gradient(155deg,var(--gold-a),var(--gold) 45%,var(--gold-b));color:var(--gold-ink);border-color:transparent}
+html.neon .pform .acts3 .solid{background:linear-gradient(140deg,#A6F4FF,#5BE7FF 35%,#8B5CFF 85%);color:#04101C}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatches button{width:38px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.15)}
+.swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px #0B0C10,0 0 0 3.5px var(--gold)}
+.ppreview img{width:100%;border-radius:16px;display:block}
+.pay-present{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:var(--ink);
+  background:radial-gradient(60% 40% at 50% 38%,color-mix(in srgb,var(--p-c,#2C4A7A) 45%,transparent),transparent 75%),radial-gradient(50% 30% at 80% 0%,rgba(var(--acc),.16),transparent 70%),#030305;
+  padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.pay-present .ey{font-size:12px;letter-spacing:.26em;color:rgba(245,245,247,.6);text-transform:uppercase}
+.pay-present .p-amt{font-size:clamp(48px,15vw,66px)}
+.pay-present .qbox{width:min(290px,72vw)}
+.pay-present .who{font-size:17px}
+.pay-present .txt-btn{padding:11px 34px;font-size:15px}
+#payBtn svg{fill:none}
 </style>
 </head>
 <body>
@@ -437,6 +528,9 @@ html.lite .icon-btn.quick::after{animation:none;opacity:0}
       </button>
       <button class="icon-btn glass" id="scanBtn" aria-label="Scan a receipt"><span class="ring"></span><span class="dot"></span>
         <svg viewBox="0 0 24 24"><path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>
+      </button>
+      <button class="icon-btn glass" id="payBtn" aria-label="Collect payment: show a UPI QR for this amount">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM14 20h1M20 14v1"/></svg>
       </button>
       <button class="icon-btn glass" id="copyBtn" aria-label="Copy result">
         <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="3"/><path d="M15 9V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5a3 3 0 0 0 3 3h2"/></svg>
@@ -516,9 +610,21 @@ html.lite .icon-btn.quick::after{animation:none;opacity:0}
     <div class="scan-body" id="scanBody"></div>
   </div>
 </div>
+<div class="scrim" id="payScrim" hidden>
+  <div class="sheet glass" role="dialog" aria-label="Collect payment">
+    <div class="sheet-head">
+      <h2 id="payTitle">Collect payment</h2>
+      <div class="acts"><button class="txt-btn" id="payEdit" aria-label="Edit selected QR">Edit QR</button><button class="txt-btn" id="closePay">Close</button></div>
+    </div>
+    <div class="pay" id="payBody"></div>
+  </div>
+</div>
 <button class="scan-ban" id="scanBan" type="button"></button>
 <div class="toast glass" id="toast"></div>
 
+<script>/* QR Code Generator 1.4.4 · (c) 2009 Kazuhiko Arase · MIT license */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
 <script>
 (function(){
 const OPS = "+−×÷";
@@ -1078,6 +1184,7 @@ function shutSheet(el){
   el._t = setTimeout(()=>{ el.hidden = true; el.classList.remove("leave"); }, 230);
 }
 document.addEventListener("keydown", e=>{
+  if(isOpen($("payScrim")) || document.querySelector(".pay-present")){ if(e.key==="Escape") window.__payBack(); return; }
   if(isOpen($("scrim"))){ if(e.key==="Escape") closeHist(); return; }
   if(isOpen($("scanScrim"))){ if(e.key==="Escape") closeScan(); return; }
   if(e.target.closest && e.target.closest(".arrow")) return;
@@ -1117,6 +1224,7 @@ function renderHist(){
 }
 function closeHist(){ shutSheet($("scrim")); }
 window.__nrrlBack = function(){
+  if(window.__payBack && window.__payBack()) return true;
   if(isOpen($("scanScrim"))){ closeScan(); return true; }
   if(isOpen($("scrim"))){ closeHist(); return true; }
   return false;
@@ -1394,6 +1502,7 @@ function renderScan(){
       ${SC.engine==="phone" && !hasKey() && !bad ? `<div class="scan-note"><b>Handwritten bill?</b> The phone reader handles printed bills best. Add a free Gemini key (1 minute) for handwriting.</div>` : ""}
       <div class="scan-note">Tap a line to leave it out, or the pencil to fix a figure. Orange figures may be misread: check them against the bill${SC.engine!=="gemini" ? ", or tap Read with Gemini for a better read" : ""}.</div>
       <button class="big-btn gold" id="toCalc" ${n?"":"disabled"}>Put ${n} figures in Calc</button>
+      ${n && t>0 ? `<button class="big-btn" id="toPay" data-t="${clean(t)}">Collect ${money(t)} by UPI QR</button>` : ""}
       ${hasKey() ? fastTgl() : ""}
       <div class="scan-pick"><button class="big-btn" data-src="camera">${ICON_CAM}Scan another</button><button class="big-btn" data-src="gallery">${ICON_PIC}From photos</button></div>`;
     return;
@@ -1422,6 +1531,7 @@ function showBan(html, bad, ms){
 function hideBan(){ clearTimeout(showBan._t); $("scanBan").classList.remove("show"); }
 $("scanBan").addEventListener("click", e=>{
   if(e.target.closest('[data-ban="put"]')){ putInCalc(); return; }
+  if(e.target.closest('[data-ban="pay"]')){ const {t} = scanTotal(); putInCalc(); setTimeout(()=>openPay(t>0 ? clean(t) : null), 260); return; }
   hideBan(); $("scanBtn").classList.remove("ready"); openScan();
 });
 /* quick scan: straight to the camera, fast read in the background */
@@ -1465,7 +1575,7 @@ window.__nrrlScan = function(m){
     const {t, n} = scanTotal(), R = SC.result;
     showBan(R.unreadable || !n
       ? `Couldn't read this handwriting <span class="go">Open ›</span>`
-      : `<b>${money(t)}</b> · ${n} figures <span class="rev" data-ban="review">Check</span><span class="put" data-ban="put">Put in Calc</span>`, R.unreadable || !n, SC.quick ? 0 : 12000);
+      : `<b>${money(t)}</b> · ${n} figures <span class="rev" data-ban="review">Check</span><span class="put" data-ban="put">Put in Calc</span><span class="put" data-ban="pay">QR</span>`, R.unreadable || !n, SC.quick ? 0 : 12000);
     SC.quick = false;
   }
   $("scanBtn").classList.add("ready");
@@ -1502,6 +1612,8 @@ $("scanScrim").addEventListener("click", e=>{
   const ln = e.target.closest("[data-ln]");
   if(ln){ const i = +ln.dataset.ln; SC.on[i] = !SC.on[i]; buzz(); renderScan(); return; }
   if(e.target.closest("#toCalc")){ putInCalc(); }
+  const tp = e.target.closest("#toPay");
+  if(tp){ const t = +tp.dataset.t; putInCalc(); setTimeout(()=>openPay(t), 260); }
 });
 function putInCalc(){
     const parts = [];
@@ -1512,6 +1624,330 @@ function putInCalc(){
     });
     S.mode = "calc"; S.expr = parts.join(""); S.cur = null; S.prev = ""; S.done = false;
     closeScan(); hideBan(); $("scanBtn").classList.remove("ready"); render(); toast(parts.length+" figures added"); buzz();
+}
+
+/* ---------- Pay (Orbe Pay inside the calculator) ----------
+   Saved UPI IDs as metal cards, amount from the calculator, optional note, a UPI QR with the
+   amount filled in, swipe between QRs, full screen for the counter, share a QR card image,
+   copy the UPI ID. UPI IDs stay on this phone (local storage); nothing is sent anywhere. */
+const PAY_KEY = "nrrl-pay.v1";
+const PALETTE = [["Sapphire","#2C4A7A"],["Champagne","#B08A52"],["Ruby","#8A2338"],["Amethyst","#55348C"],["Emerald","#1E6450"],["Rose gold","#B0705E"],["Steel","#4E6E92"],["Graphite","#3B3E48"]];
+const PAY_MAX = 100000;
+let PS = { accounts:[
+  {id:"a1",label:"Shop counter",vpa:"example@upi",name:"Your Shop Name",color:"#2C4A7A",example:true},
+  {id:"a2",label:"Wholesale",vpa:"example2@upi",name:"Your Business Name",color:"#B08A52",example:true}
+], active:"a1" };
+try{ const v = JSON.parse(localStorage.getItem(PAY_KEY)||"null"); if(v && Array.isArray(v.accounts)) PS = v; }catch(e){}
+const paySave = () => { try{ localStorage.setItem(PAY_KEY, JSON.stringify(PS)); }catch(e){} };
+const PV = { view:"req", amt:"", note:"", cur:null, edit:null, calcAmt:null };
+const pEsc = x => String(x==null?"":x).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pActive = () => PS.accounts.find(a=>a.id===PS.active) || PS.accounts[0];
+const pSample = a => !!a && (a.example || /^example/i.test(a.vpa));
+function pParse(v){ v = String(v==null?"":v).replace(/[,\s₹]/g,""); if(!/^\d+(\.\d{0,2})?$/.test(v)) return null; const n = parseFloat(v); return n>0 && n<=PAY_MAX ? n : null; }
+const pNum = n => n.toLocaleString("en-IN",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const pMoney = n => "₹"+pNum(n);
+function upiLink(a, n, nt){
+  const p = new URLSearchParams(); p.set("pa", a.vpa.trim()); p.set("pn", (a.name||a.label).trim());
+  p.set("am", n.toFixed(2)); p.set("cu","INR"); if(nt) p.set("tn", nt);
+  return "upi://pay?" + p.toString().replace(/\+/g,"%20");
+}
+const qrCache = new Map();
+function makeQR(text, px){
+  const key = px+"|"+text; let made = qrCache.get(key);
+  if(!made){
+    if(typeof qrcode==="undefined") throw new Error("lib");
+    const q = qrcode(0,"M"); q.addData(text,"Byte"); q.make();
+    const n = q.getModuleCount(), sz = px/n; made = document.createElement("canvas"); made.width = made.height = px;
+    const x = made.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,px,px); x.fillStyle="#000";
+    for(let r=0;r<n;r++){ const y0=Math.round(r*sz), y1=Math.round((r+1)*sz);
+      for(let c=0;c<n;){ if(!q.isDark(r,c)){c++;continue} let e=c; while(e<n&&q.isDark(r,e)) e++;
+        const x0=Math.round(c*sz); x.fillRect(x0,y0,Math.round(e*sz)-x0,y1-y0); c=e; } }
+    if(qrCache.size>12) qrCache.clear(); qrCache.set(key, made);
+  }
+  const c = document.createElement("canvas"); c.width = c.height = px; c.getContext("2d").drawImage(made,0,0); return c;
+}
+/* the calculator's current answer as a payable amount, if it is one */
+function calcAmount(){
+  let v = null; try{ v = primaryValue(); }catch(e){}
+  if(v==null) return null;
+  if(typeof v!=="number") v = parseFloat(String(v).replace("−","-").replace(/[^\d.\-]/g,""));
+  if(!isFinite(v) || v<=0) return null;
+  v = Math.round(v*100)/100;
+  return v>0 && v<=PAY_MAX ? v : null;
+}
+const amtStr = n => n==null ? "" : (Math.round(n*100)/100).toFixed(n%1 ? 2 : 0);
+
+function openPay(amount){
+  const a = amount!=null ? amount : calcAmount();
+  PV.calcAmt = a; PV.amt = amtStr(a); PV.edit = null;
+  // straight to the QR when there's an amount and a real UPI ID: fastest at the counter
+  PV.view = a && !pSample(pActive()) ? "qr" : "req";
+  renderPay(0, true); openSheet($("payScrim")); buzz();
+}
+function closePay(){ closePresent(); shutSheet($("payScrim")); }
+window.__payBack = function(){
+  if(closePresent()) return true;
+  if(!isOpen($("payScrim"))) return false;
+  if(PV.view==="edit" || PV.view==="note" || PV.view==="share"){ PV.view = PV.back || "req"; renderPay(); return true; }
+  if(PV.view==="qr"){ PV.view = "req"; renderPay(); return true; }
+  closePay(); return true;
+};
+
+const ICO = {
+  share:'<svg viewBox="0 0 18 18"><path d="M9 11.5V2.5M9 2.5 5.5 6M9 2.5 12.5 6M3.5 9.5v4.5a1.5 1.5 0 0 0 1.5 1.5h8a1.5 1.5 0 0 0 1.5-1.5V9.5"/></svg>',
+  full:'<svg viewBox="0 0 18 18"><path d="M2.5 6.5v-4h4M15.5 6.5v-4h-4M2.5 11.5v4h4M15.5 11.5v4h-4"/></svg>',
+  tick:'<svg viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 3"/></svg>'
+};
+function cardsHTML(){
+  return `<div class="pcards" id="pCards">${PS.accounts.map(a=>`<button type="button" class="vcard" style="--k:${pEsc(a.color)}" data-acct="${pEsc(a.id)}" aria-pressed="${a.id===PS.active}">
+    <span class="top"><span class="chipdot"></span><span class="tick">${ICO.tick}</span></span>
+    <span><b>${pEsc(a.label)}</b><small>${pEsc(a.vpa)}</small></span></button>`).join("")}
+    <button type="button" class="vcard add" data-act="add"><span>+</span>Add QR</button></div>`;
+}
+function scrollActiveCard(){
+  const s = $("pCards"); if(!s) return; const el = s.querySelector('[aria-pressed="true"]'); if(!el) return;
+  const l = el.offsetLeft - s.offsetLeft - 12; if(l < s.scrollLeft || l + el.offsetWidth + 24 > s.scrollLeft + s.clientWidth) s.scrollLeft = Math.max(0,l);
+}
+const warnHTML = (msg) => `<div class="pwarn"><i>●</i><span>${msg}</span></div>`;
+
+function renderPay(dir, reveal){
+  const B = $("payBody"), a = pActive();
+  if(a) B.style.setProperty("--p-c", a.color);
+  $("payEdit").hidden = !(PV.view==="req" || PV.view==="qr") || !a;
+  $("payTitle").textContent = {req:"Collect payment", qr:"Payment request", edit: PV.edit && PV.edit.isNew ? "Add a QR" : "Edit QR", note:"Note for payer", share:"Share this QR"}[PV.view];
+
+  if(PV.view==="req"){
+    const n = pParse(PV.amt), ca = PV.calcAmt;
+    const chips = [ ca ? `<button type="button" class="pchip calc" data-v="${ca}">Calc ${pMoney(ca)}</button>` : "",
+      ...[100,200,500,1000,2000,5000].map(v=>`<button type="button" class="pchip" data-v="${v}">${pMoney(v)}</button>`) ].join("");
+    B.innerHTML = `<div class="row"><span class="lbl">Collect into</span></div>${cardsHTML()}
+      ${pSample(a) ? warnHTML("<b>Sample UPI ID.</b> Tap <b>Edit QR</b> and enter your real UPI ID before collecting.") : ""}
+      <div class="pamt"><span class="rs">₹</span><input id="pAmt" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="0" value="${pEsc(PV.amt)}" aria-label="Amount"></div>
+      <div class="pchips" id="pChips">${chips}</div>
+      <button type="button" class="pnote${PV.note?" has":""}" data-act="note">${PV.note ? pEsc(PV.note) : "+ Add note"}</button>
+      <button type="button" class="big-btn gold" data-act="show" ${n && a ? "" : "disabled"}>${n ? "Show QR for "+pMoney(n) : (PV.amt && !n ? "Up to ₹1,00,000" : "Enter amount")}</button>`;
+    scrollActiveCard();
+    return;
+  }
+
+  if(PV.view==="qr"){
+    const n = pParse(PV.amt);
+    if(!a || !n){ PV.view = "req"; return renderPay(); }
+    PV.cur = { a, n, note:PV.note, link:upiLink(a, n, PV.note) };
+    const [ip, dp] = pNum(n).split(".");
+    B.innerHTML = `<article class="pass${dir>0?" inR":dir<0?" inL":""}">
+        <div class="row"><span class="mini"><i></i><span>${pEsc(a.label)}</span></span><span class="upi-tag">UPI</span></div>
+        <div class="p-amt"><span class="rs">₹</span>${ip}${dp?`<span style="font-size:.55em">.${dp}</span>`:""}</div>
+        <div class="p-to">to <b>${pEsc(a.name)}</b></div>
+        ${PV.note ? `<div class="p-note">${pEsc(PV.note)}</div>` : ""}
+        <div class="qtile${reveal||dir?" reveal":""}"><div class="qbox" id="pQr"></div></div>
+        <div class="p-vpa">${pEsc(a.vpa)}</div>
+        <div class="p-apps">Scan with GPay · PhonePe · Paytm · BHIM</div>
+      </article>
+      ${pSample(a) ? warnHTML("<b>Sample UPI ID.</b> Don't collect money with it.") : ""}
+      ${PS.accounts.length>1 ? `<div class="pdots">${PS.accounts.map(x=>`<button type="button" data-dot="${pEsc(x.id)}" aria-label="${pEsc(x.label)}" aria-current="${x.id===a.id}"></button>`).join("")}</div><p class="phint">Swipe the card to switch QR</p>` : ""}
+      <button type="button" class="big-btn gold" data-act="share">${ICO.share}Share QR</button>
+      <div class="duo"><button type="button" class="big-btn" data-act="full">${ICO.full}Full screen</button><button type="button" class="big-btn" data-act="copy">Copy UPI ID</button></div>
+      <div class="duo"><button type="button" class="big-btn" data-act="change">Change amount</button><button type="button" class="big-btn" data-act="new">New request</button></div>`;
+    try{ $("pQr").appendChild(makeQR(PV.cur.link, 480)); }
+    catch(e){ $("pQr").textContent = "Couldn't make this QR. Try a shorter note."; PV.cur = null; }
+    const sb = B.querySelector('[data-act="share"]'); if(sb) sb.disabled = !PV.cur;
+    attachSwipe(B.querySelector(".pass"));
+    return;
+  }
+
+  if(PV.view==="note"){
+    B.innerHTML = `<form class="pform" id="pNoteF" novalidate>
+      <label>Shown in their UPI app<input id="pNoteIn" maxlength="40" placeholder="e.g. Order #214, balloons" value="${pEsc(PV.note)}"></label>
+      <div class="acts3"><button type="button" class="txt-btn" data-act="noteclear">Remove</button><button type="submit" class="txt-btn solid">Save note</button></div></form>`;
+    setTimeout(()=>{ const i = $("pNoteIn"); if(i){ i.focus(); try{ NRRL.showKeyboard && NRRL.showKeyboard(); }catch(e){} } }, 80);
+    return;
+  }
+
+  if(PV.view==="edit"){
+    const E = PV.edit, acct = E.acct, sample = pSample(acct);
+    B.innerHTML = `<form class="pform" id="pEditF" novalidate>
+      <label>Name this QR<input id="fLabel" placeholder="Shop counter, Wholesale, Personal…" value="${pEsc(acct.label)}"></label>
+      <label>UPI ID<input id="fVpa" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="yourname@okhdfcbank" value="${sample?"":pEsc(acct.vpa)}"></label>
+      <label>Name customers see<input id="fName" placeholder="Business or account holder name" value="${sample?"":pEsc(acct.name)}"></label>
+      <label>Card finish<div class="swatches">${PALETTE.map(([nm,c])=>`<button type="button" data-c="${c}" aria-label="${nm}" aria-pressed="${c.toLowerCase()===String(E.color).toLowerCase()}" style="background:linear-gradient(118deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 62%),linear-gradient(140deg,${c},color-mix(in srgb,${c} 35%,#000))"></button>`).join("")}</div></label>
+      <p class="tip">Find your UPI ID in your bank or UPI app under Profile. It looks like name@bank. After saving, pay ₹1 to it from another phone to check it reaches the right account.</p>
+      <p class="err" id="fErr"></p>
+      <div class="acts3">${E.isNew || PS.accounts.length<2 ? "" : `<button type="button" class="txt-btn danger" data-act="del">${E.armed?"Tap to confirm":"Delete"}</button>`}<button type="button" class="txt-btn" data-act="cancel">Cancel</button><button type="submit" class="txt-btn solid">Save</button></div>
+    </form>`;
+    setTimeout(()=>{ const i = $("fLabel"); if(i && !i.value) i.focus(); }, 80);
+    return;
+  }
+
+  if(PV.view==="share"){
+    B.innerHTML = `<div class="ppreview"><img src="${PV.shareUrl}" alt="Payment QR card"></div>
+      <p class="phint" style="margin:0">Press and hold the image to save or share it, or copy the message and send it with the image.</p>
+      <div class="duo"><button type="button" class="big-btn" data-act="back">Back</button><button type="button" class="big-btn gold" data-act="copymsg">Copy message</button></div>`;
+  }
+}
+
+function editQR(acct){
+  const isNew = !acct;
+  acct = acct || { id:"a"+Date.now(), label:"", vpa:"", name:"", color:PALETTE[PS.accounts.length % PALETTE.length][1] };
+  PV.back = PV.view==="qr" ? "qr" : "req";
+  PV.edit = { acct, isNew, color:acct.color, armed:false }; PV.view = "edit"; renderPay();
+}
+
+$("payBtn").addEventListener("click", ()=>openPay());
+$("closePay").addEventListener("click", closePay);
+$("payEdit").addEventListener("click", ()=>editQR(pActive()));
+$("payScrim").addEventListener("click", e=>{ if(e.target.id==="payScrim") closePay(); });
+
+$("payBody").addEventListener("input", e=>{
+  if(e.target.id!=="pAmt") return;
+  let v = e.target.value.replace(/[^\d.]/g,""); const i = v.indexOf(".");
+  if(i>=0) v = v.slice(0,i+1) + v.slice(i+1).replace(/\./g,"").slice(0,2);
+  if(v!==e.target.value) e.target.value = v;
+  PV.amt = v; const n = pParse(v), b = $("payBody").querySelector('[data-act="show"]');
+  if(b){ b.disabled = !n || !pActive(); b.textContent = n ? "Show QR for "+pMoney(n) : (v && !n ? "Up to ₹1,00,000" : "Enter amount"); }
+});
+$("payBody").addEventListener("keydown", e=>{
+  if(e.target.id==="pAmt" && e.key==="Enter"){ e.preventDefault(); if(pParse(PV.amt)){ e.target.blur(); PV.view="qr"; renderPay(0,true); } }
+});
+$("payBody").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(e.target.id==="pNoteF"){ PV.note = $("pNoteIn").value.trim(); PV.view = PV.back || "req"; renderPay(); return; }
+  if(e.target.id==="pEditF"){
+    const E = PV.edit, label = $("fLabel").value.trim(), vpa = $("fVpa").value.trim().toLowerCase(), name = $("fName").value.trim(), err = $("fErr");
+    if(!label) return err.textContent = "Give this QR a name, like Shop counter.";
+    if(!/^[a-z0-9.\-_]{2,256}@[a-z][a-z0-9.\-]{1,64}$/.test(vpa)) return err.textContent = "That UPI ID doesn't look right. It should look like name@bank.";
+    if(!name) return err.textContent = "Add the name customers will see when they pay.";
+    const rec = { id:E.acct.id, label, vpa, name, color:E.color }, i = PS.accounts.findIndex(a=>a.id===rec.id);
+    if(i>=0) PS.accounts[i] = rec; else PS.accounts.push(rec);
+    PS.active = rec.id; paySave(); toast("QR saved"); buzz();
+    PV.view = PV.back==="qr" && pParse(PV.amt) ? "qr" : "req"; PV.edit = null; renderPay(0, true);
+  }
+});
+$("payBody").addEventListener("click", e=>{
+  const card = e.target.closest("[data-acct]");
+  if(card){ PS.active = card.dataset.acct; paySave(); buzz(); renderPay(); return; }
+  const dot = e.target.closest("[data-dot]"); if(dot){ goTo(dot.dataset.dot); return; }
+  const chip = e.target.closest(".pchip"); if(chip){ PV.amt = amtStr(+chip.dataset.v); buzz(); renderPay(); return; }
+  const sw = e.target.closest(".swatches button");
+  if(sw){ e.preventDefault(); PV.edit.color = sw.dataset.c; $("payBody").querySelectorAll(".swatches button").forEach(x=>x.setAttribute("aria-pressed", x===sw)); return; }
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act;
+  if(act==="add") return editQR(null);
+  if(act==="note"){ PV.back = "req"; PV.view = "note"; return renderPay(); }
+  if(act==="noteclear"){ PV.note = ""; PV.view = PV.back || "req"; return renderPay(); }
+  if(act==="show"){ if(pParse(PV.amt)){ PV.view = "qr"; buzz(); renderPay(0, true); } return; }
+  if(act==="change" ){ PV.view = "req"; return renderPay(); }
+  if(act==="new"){ PV.note = ""; PV.amt = ""; PV.calcAmt = calcAmount(); PV.view = "req"; renderPay(); setTimeout(()=>{ const i=$("pAmt"); if(i) i.focus(); }, 60); return; }
+  if(act==="copy"){ const a = pActive(); if(a) copyText(a.vpa, "UPI ID copied"); return; }
+  if(act==="full") return present();
+  if(act==="share") return shareQR(b);
+  if(act==="back"){ PV.view = "qr"; return renderPay(); }
+  if(act==="copymsg"){ if(PV.cur) copyText(shareText(PV.cur), "Message copied"); return; }
+  if(act==="cancel"){ PV.view = PV.back || "req"; PV.edit = null; return renderPay(); }
+  if(act==="del"){
+    const E = PV.edit; if(!E.armed){ E.armed = true; b.textContent = "Tap to confirm"; return; }
+    PS.accounts = PS.accounts.filter(a=>a.id!==E.acct.id);
+    if(PS.active===E.acct.id) PS.active = PS.accounts[0] && PS.accounts[0].id;
+    paySave(); toast("QR deleted"); PV.edit = null; PV.view = "req"; renderPay();
+  }
+});
+
+function copyText(text, msg){
+  if(window.NRRL && NRRL.copy){ try{ NRRL.copy(text); toast(msg); return; }catch(e){} }
+  try{ navigator.clipboard.writeText(text).then(()=>toast(msg)).catch(()=>toast(text)); }catch(e){ toast(text); }
+}
+
+/* swipe the QR card to switch between saved QRs */
+function goTo(id, dir){
+  if(id===PS.active) return; const ids = PS.accounts.map(a=>a.id);
+  if(!dir) dir = ids.indexOf(id) > ids.indexOf(PS.active) ? 1 : -1;
+  PS.active = id; paySave(); buzz(); renderPay(dir);
+}
+function stepQR(dir){ const ids = PS.accounts.map(a=>a.id), n = ids.length; if(n<2) return; goTo(ids[(ids.indexOf(PS.active)+dir+n)%n], dir); }
+function attachSwipe(el){
+  if(!el) return; let x0=0, y0=0, dx=0, id=null, horiz=null; const multi = PS.accounts.length>1;
+  el.addEventListener("pointerdown", e=>{ if(e.button) return; id=e.pointerId; x0=e.clientX; y0=e.clientY; dx=0; horiz=null; el.classList.remove("settle","inR","inL"); });
+  el.addEventListener("pointermove", e=>{ if(e.pointerId!==id) return; const mx=e.clientX-x0, my=e.clientY-y0;
+    if(horiz===null && (Math.abs(mx)>8||Math.abs(my)>8)){ horiz = Math.abs(mx)>Math.abs(my); if(horiz) try{ el.setPointerCapture(id); }catch(_){} }
+    if(!horiz) return; dx = multi ? mx : mx*.25; el.style.transform = `translateX(${dx}px) rotate(${dx*.03}deg)`; el.style.opacity = String(1-Math.min(.5,Math.abs(dx)/600)); });
+  const end = e=>{ if(e.pointerId!==id) return; id=null; if(!horiz) return;
+    const go = multi && Math.abs(dx) > Math.min(90, el.offsetWidth*.22); el.classList.add("settle");
+    if(go){ const dir = dx<0 ? 1 : -1; el.style.transform = `translateX(${dx<0?-120:120}%) rotate(${dx<0?-6:6}deg)`; el.style.opacity = "0"; setTimeout(()=>stepQR(dir), 170); }
+    else { el.style.transform = ""; el.style.opacity = ""; } };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+}
+
+/* full screen for the counter: screen stays on */
+function present(){
+  const c = PV.cur; if(!c) return;
+  const d = document.createElement("div"); d.className = "pay-present"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Payment QR");
+  d.style.setProperty("--p-c", c.a.color);
+  d.innerHTML = `<div class="ey">Scan to pay</div><div class="p-amt"><span class="rs">₹</span>${pNum(c.n)}</div>
+    <div class="qtile reveal"><div class="qbox" id="pQr2"></div></div>
+    <div><div class="who">${pEsc(c.a.name)}</div><div class="p-vpa">${pEsc(c.a.vpa)}</div></div>
+    ${c.note ? `<div class="p-note" style="align-self:center">${pEsc(c.note)}</div>` : ""}
+    <button class="txt-btn" type="button">Done</button>`;
+  document.body.appendChild(d); d.querySelector("#pQr2").appendChild(makeQR(c.link, 600));
+  try{ navigator.wakeLock && navigator.wakeLock.request("screen").then(l=>d._lock=l).catch(()=>{}); }catch(e){}
+  try{ window.NRRL && NRRL.keepAwake && NRRL.keepAwake(true); }catch(e){}
+  d.querySelector("button").onclick = closePresent;
+}
+function closePresent(){
+  const d = document.querySelector(".pay-present"); if(!d) return false;
+  try{ d._lock && d._lock.release(); }catch(e){} try{ window.NRRL && NRRL.keepAwake && NRRL.keepAwake(false); }catch(e){}
+  d.remove(); return true;
+}
+
+/* share a ready-made payment card image (QR, amount, name, UPI ID) to WhatsApp or any app */
+function rr(x,X,Y,W,H,R){ x.beginPath(); x.moveTo(X+R,Y); x.arcTo(X+W,Y,X+W,Y+H,R); x.arcTo(X+W,Y+H,X,Y+H,R); x.arcTo(X,Y+H,X,Y,R); x.arcTo(X,Y,X+W,Y,R); x.closePath(); }
+function fitT(x,t,max){ if(x.measureText(t).width<=max) return t; while(t.length>1 && x.measureText(t+"…").width>max) t=t.slice(0,-1); return t+"…"; }
+async function buildCard(c){
+  const {a, n, note:nt, link} = c;
+  try{ await Promise.race([Promise.all([document.fonts.load('300 150px "Sora"'),document.fonts.load('500 40px "Figtree"')]), new Promise(r=>setTimeout(r,1200))]); }catch(e){}
+  const W=1080, H=1600, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
+  const F='"Figtree",system-ui,sans-serif', D='"Sora",system-ui,sans-serif';
+  const ls = v=>{ if("letterSpacing" in x) x.letterSpacing = v; };
+  x.fillStyle="#05060A"; x.fillRect(0,0,W,H);
+  let g=x.createRadialGradient(W*.9,0,0,W*.9,0,900); g.addColorStop(0,"rgba(227,196,143,.22)"); g.addColorStop(1,"rgba(227,196,143,0)"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  g=x.createRadialGradient(0,H*.8,0,0,H*.8,900); g.addColorStop(0,a.color+"66"); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  let sd=11; const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  for(let i=0;i<260;i++){ x.fillStyle=`rgba(225,230,255,${r()*.5+.1})`; x.beginPath(); x.arc(r()*W,r()*H,r()<.1?2.2:1+r(),0,7); x.fill(); }
+  const cx=70, cy=80, cw=940, ch=1440;
+  rr(x,cx,cy,cw,ch,64); g=x.createLinearGradient(cx,cy,cx+cw,cy+ch); g.addColorStop(0,"rgba(255,255,255,.10)"); g.addColorStop(.55,"rgba(255,255,255,.03)"); g.addColorStop(1,"rgba(255,255,255,.05)"); x.fillStyle=g; x.fill();
+  g=x.createLinearGradient(cx,cy,cx+cw,cy+ch); g.addColorStop(0,"rgba(227,196,143,.85)"); g.addColorStop(.3,"rgba(255,255,255,.08)"); g.addColorStop(.7,"rgba(255,255,255,.08)"); g.addColorStop(1,"rgba(134,166,214,.75)"); x.strokeStyle=g; x.lineWidth=3; x.stroke();
+  x.textBaseline="alphabetic"; x.textAlign="left"; x.fillStyle="#8A8C96"; x.font=`500 30px ${F}`; ls("6px"); x.fillText("PAYMENT REQUEST",cx+70,cy+110); ls("0px");
+  x.textAlign="right"; x.fillText(fitT(x,a.label,360),cx+cw-70,cy+110);
+  x.textAlign="left"; const ip=pNum(n); let fs=170; x.font=`300 ${fs}px ${D}`;
+  const rsW=()=>{ x.font=`300 ${fs*.7}px ${D}`; const w=x.measureText("₹").width; x.font=`300 ${fs}px ${D}`; return w; };
+  while(rsW()+18+x.measureText(ip).width>cw-140 && fs>80) fs-=8;
+  const rw=rsW(); x.fillStyle="#E3C48F"; x.font=`300 ${fs*.7}px ${D}`; x.fillText("₹",cx+66,cy+290);
+  x.fillStyle="#F2F0EB"; x.font=`300 ${fs}px ${D}`; ls(`-${Math.round(fs*.03)}px`); x.fillText(ip,cx+66+rw+18,cy+290); ls("0px");
+  x.font=`400 42px ${F}`; x.fillStyle="#8A8C96"; x.fillText("to ",cx+70,cy+370); const pw=x.measureText("to ").width;
+  x.fillStyle="#F2F0EB"; x.font=`600 42px ${F}`; x.fillText(fitT(x,a.name,cw-140-pw),cx+70+pw,cy+370);
+  let qy=cy+430;
+  if(nt){ x.font=`500 30px ${F}`; const t=fitT(x,nt,cw-200), w=x.measureText(t).width+50; rr(x,cx+70,cy+405,w,58,29); x.fillStyle="rgba(255,255,255,.07)"; x.fill(); x.strokeStyle="rgba(255,255,255,.12)"; x.lineWidth=2; x.stroke(); x.fillStyle="#F2F0EB"; x.fillText(t,cx+95,cy+445); qy=cy+500; }
+  const q=580, tp=36, tw=q+tp*2, tx=(W-tw)/2, ty=qy+30;
+  x.save(); x.shadowColor="rgba(227,196,143,.35)"; x.shadowBlur=70; rr(x,tx,ty,tw,tw,48); x.fillStyle="#fff"; x.fill(); x.restore();
+  rr(x,tx,ty,tw,tw,48); x.strokeStyle="rgba(227,196,143,.7)"; x.lineWidth=3; x.stroke();
+  x.imageSmoothingEnabled=false; x.drawImage(makeQR(link,q),tx+tp,ty+tp);
+  const by=ty+tw; x.textAlign="center";
+  x.fillStyle="#F2F0EB"; x.font=`500 34px ${F}`; x.fillText(fitT(x,a.vpa,cw-140),W/2,by+80);
+  x.fillStyle="#8A8C96"; x.font=`400 30px ${F}`; x.fillText("Scan with GPay · PhonePe · Paytm · BHIM",W/2,by+134);
+  x.fillStyle="#5E606B"; x.font=`400 26px ${F}`; x.fillText("Amount is filled in. Just approve with your UPI PIN.",W/2,by+180);
+  x.fillStyle="#6E6A60"; x.font=`500 24px ${F}`; ls("6px"); x.fillText("NRRL · ORBE PAY",W/2,H-34); ls("0px");
+  return cv;
+}
+const shareText = c => `Payment request: ${pMoney(c.n)} to ${c.a.name}${c.note?` for ${c.note}`:""}.\nScan the QR with any UPI app, or pay to UPI ID: ${c.a.vpa}`;
+async function shareQR(btn){
+  const c = PV.cur; if(!c) return; btn.disabled = true;
+  try{
+    const cv = await buildCard(c), url = cv.toDataURL("image/jpeg",.92), text = shareText(c);
+    if(window.NRRL && NRRL.shareImage){ NRRL.shareImage(url.split(",")[1], text); return; }
+    const blob = await new Promise(r=>cv.toBlob(r,"image/jpeg",.92)), file = blob && new File([blob],"payment-qr.jpg",{type:"image/jpeg"});
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text}); return; }catch(e){ if(e && e.name==="AbortError") return; } }
+    PV.shareUrl = url; PV.back = "qr"; PV.view = "share"; renderPay();
+  }catch(e){ toast("Couldn't make the image. Try again."); }
+  finally{ btn.disabled = !PV.cur; }
 }
 
 render();

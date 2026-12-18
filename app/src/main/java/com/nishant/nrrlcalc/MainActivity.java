@@ -11,6 +11,11 @@ import android.content.SharedPreferences;
 import android.provider.MediaStore;
 import androidx.core.content.FileProvider;
 import java.io.File;
+import java.io.FileOutputStream;
+import android.util.Base64;
+import android.view.WindowManager;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -337,6 +342,54 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
             });
+        }
+
+        /** Pay: keep the screen on while the full-screen QR is showing */
+        @JavascriptInterface
+        public void keepAwake(final boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        /** Pay: open the keyboard for a field the page focused itself */
+        @JavascriptInterface
+        public void showKeyboard() {
+            runOnUiThread(() -> {
+                if (web == null) return;
+                web.requestFocus();
+                InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(web, InputMethodManager.SHOW_IMPLICIT);
+            });
+        }
+
+        /** Pay: share the payment QR card image (JPEG) to WhatsApp or any app. Decoded off the UI thread. */
+        @JavascriptInterface
+        public void shareImage(final String base64, final String text) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                File dir = new File(getCacheDir(), "shared");
+                dir.mkdirs();
+                final File f = new File(dir, "payment-qr.jpg");
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(bytes); }
+                runOnUiThread(() -> {
+                    try {
+                        Uri uri = FileProvider.getUriForFile(MainActivity.this, "com.nishant.nrrlcalc.files", f);
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType("image/jpeg");
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        i.putExtra(Intent.EXTRA_TEXT, text);
+                        i.setClipData(ClipData.newRawUri("payment-qr", uri));
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "Share payment QR"));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this, "Couldn't share the QR image", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Couldn't share the QR image", Toast.LENGTH_SHORT).show());
+            }
         }
 
         @JavascriptInterface
