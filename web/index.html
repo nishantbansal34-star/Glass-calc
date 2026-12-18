@@ -273,8 +273,13 @@ button.r:active{background:var(--glass)}
 #scanScrim .sheet{max-height:88%}
 /* reading in the background: ring on the scan button, then a tap-to-open banner */
 #scanBtn{position:relative}
-#scanBtn .ring{position:absolute;inset:-3px;border-radius:17px;border:2px solid transparent;pointer-events:none;opacity:0}
-#scanBtn.reading .ring{opacity:1;border-top-color:var(--gold);border-right-color:rgba(var(--acc),.35);animation:spin .9s linear infinite}
+/* reading: a light runs round the button's own edge (the ring itself never turns, so it can't swing outside) */
+#scanBtn .ring,.icon-btn.quick .ring{position:absolute;inset:-2px;border-radius:16px;padding:2px;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:conic-gradient(from var(--spin),transparent 0 52%,rgba(var(--acc2),.9) 72%,var(--gold-a) 88%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#scanBtn.reading .ring,.icon-btn.quick.reading .ring{opacity:1;animation:spin360 1.1s linear infinite}
+#scanBtn.reading,.icon-btn.quick.reading{animation:readPulse 1.6s ease-in-out infinite}
+@keyframes readPulse{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 22px -4px rgba(var(--acc),.75)}}
 #scanBtn .dot{display:none;position:absolute;z-index:2;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px #000}
 #scanBtn.ready .dot{display:block}
 .scan-ban{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px);opacity:0;z-index:4;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:10px 14px;border-radius:16px;font-size:13.5px;font-weight:600;color:var(--ink);background:var(--ban-bg);border:1px solid rgba(var(--acc),.4);box-shadow:0 8px 30px rgba(0,0,0,.5);transition:opacity .25s,transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:none;white-space:nowrap}
@@ -392,8 +397,6 @@ html.neon .sheet-head h2{background:linear-gradient(90deg,#A6F4FF,#8B5CFF);-webk
   background:conic-gradient(from var(--spin),transparent 0 70%,rgba(255,255,255,.9) 80%,transparent 90%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px;animation:spin360 3.2s linear infinite;opacity:.8}
 html.lite .icon-btn.quick::after{animation:none;opacity:0}
-.icon-btn.quick .ring{position:absolute;inset:-4px;border-radius:18px;border:2px solid transparent;pointer-events:none;opacity:0}
-.icon-btn.quick.reading .ring{opacity:1;border-top-color:var(--gold);border-right-color:rgba(var(--acc),.35);animation:spin .9s linear infinite}
 .icon-btn.quick.reading::after{opacity:0}
 .scan-ban .put{margin-left:6px;padding:6px 12px;border-radius:11px;font-weight:700;font-size:13px;color:var(--gold-ink);background:linear-gradient(140deg,var(--gold-a),var(--gold) 45%,var(--gold-b))}
 .scan-ban .rev{color:var(--gold);padding:6px 4px}
