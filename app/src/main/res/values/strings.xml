@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_scan">Quick scan</string>
+    <string name="quick_scan_long">Quick scan a bill</string>
+</resources>

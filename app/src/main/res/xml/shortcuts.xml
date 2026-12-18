@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: "Quick scan" opens the camera straight away -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_scan"
+        android:enabled="true"
+        android:icon="@drawable/ic_quick_scan"
+        android:shortcutShortLabel="@string/quick_scan"
+        android:shortcutLongLabel="@string/quick_scan_long">
+        <intent
+            android:action="com.nishant.nrrlcalc.QUICK_SCAN"
+            android:targetPackage="com.nishant.nrrlcalc"
+            android:targetClass="com.nishant.nrrlcalc.MainActivity" />
+    </shortcut>
+</shortcuts>

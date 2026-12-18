@@ -110,9 +110,11 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) {
             String pp = savedInstanceState.getString("pendingPhoto");
             if (pp != null) pendingPhoto = new File(pp);
+            quick = savedInstanceState.getBoolean("quick", false);
             web.restoreState(savedInstanceState);
         } else {
             web.loadUrl("https://" + HOST + "/index.html");
+            if (QUICK_ACTION.equals(getIntent().getAction())) web.postDelayed(() -> startScan("quick"), 250);
         }
     }
 
@@ -130,6 +132,7 @@ public class MainActivity extends Activity {
         super.onSaveInstanceState(outState);
         if (web != null) web.saveState(outState);
         if (pendingPhoto != null) outState.putString("pendingPhoto", pendingPhoto.getAbsolutePath());
+        outState.putBoolean("quick", quick);
     }
 
     /* ---------- receipt scanner ---------- */
@@ -142,7 +145,22 @@ public class MainActivity extends Activity {
         });
     }
 
+    static final String QUICK_ACTION = "com.nishant.nrrlcalc.QUICK_SCAN";
+
+    /** long-press the app icon > Quick scan, while the app is already open */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (QUICK_ACTION.equals(intent.getAction())) startScan("quick");
+    }
+
+    /** quick scan: camera straight away, read in Fast mode */
+    private boolean quick = false;
+
     private void startScan(String source) {
+        quick = "quick".equals(source);
+        if (quick) source = "camera";
         try {
             if ("camera".equals(source)) {
                 File dir = new File(getCacheDir(), "scans");
@@ -184,12 +202,16 @@ public class MainActivity extends Activity {
         }
         if (img == null) { toPage("{\"state\":\"cancel\"}"); return; }
         final boolean auto = prefs().getBoolean("auto", false) && !prefs().getString("gkey", "").isEmpty();
+        if (quick) runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__nrrlQuick&&window.__nrrlQuick()", null); });
+        final boolean fastNow = quick || prefs().getBoolean("fast", false);
+        quick = false;
         toPage(auto ? "{\"state\":\"reading\",\"engine\":\"gemini\"}" : "{\"state\":\"reading\",\"engine\":\"phone\"}");
         if (auto) {
             // Gemini and the phone read at the same time; the phone's reading is the fallback
-            ReceiptReader.fast = prefs().getBoolean("fast", false);
-            ReceiptReader.readBoth(getApplicationContext(), img, prefs().getString("gkey", ""), prefs().getString(modelPref(), ""),
-                    m -> prefs().edit().putString(modelPref(), m).apply(), this::toPage);
+            ReceiptReader.fast = fastNow;
+            final String mp = fastNow ? "gmodelf" : "gmodel";
+            ReceiptReader.readBoth(getApplicationContext(), img, prefs().getString("gkey", ""), prefs().getString(mp, ""),
+                    m -> prefs().edit().putString(mp, m).apply(), this::toPage);
         } else {
             ReceiptReader.readOnPhone(getApplicationContext(), img, this::toPage);
         }
