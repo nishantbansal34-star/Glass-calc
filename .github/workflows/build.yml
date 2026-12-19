@@ -36,7 +36,7 @@ jobs:
           PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
         run: gradle :app:bundlePlayRelease --no-daemon --stacktrace
       - name: Name bundle
-        run: cp app/build/outputs/bundle/playRelease/app-play-release.aab GlassCalc-play-${{ github.run_number }}${{ env.HAS_KEY == 'true' && '' || '-UNSIGNED' }}.aab
+        run: cp app/build/outputs/bundle/playRelease/app-play-release.aab GlassCalc-play-${{ github.run_number }}${{ env.HAS_KEY != 'true' && '-UNSIGNED' || '' }}.aab
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
