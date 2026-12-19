@@ -80,6 +80,13 @@ public class MainActivity extends Activity {
                     return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
                 }
                 String path = uri.getPath();
+                if (path != null && path.startsWith("/proofs/")) {
+                    File f = proofFile(path.substring(8).replace(".jpg", ""));
+                    try {
+                        if (f != null && f.exists()) return new WebResourceResponse("image/jpeg", null, new java.io.FileInputStream(f));
+                    } catch (IOException ignored) {}
+                    return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
+                }
                 if (path == null || path.equals("/") || path.isEmpty()) path = "/index.html";
                 try {
                     InputStream in = getAssets().open(path.substring(1));
@@ -102,7 +109,8 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener((v, ins) -> {
                 android.graphics.Insets b = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                v.setPadding(b.left, b.top, b.right, b.bottom);
+                android.graphics.Insets k = ins.getInsets(WindowInsets.Type.ime());   // keyboard: shrink the page so fields stay visible
+                v.setPadding(b.left, b.top, b.right, Math.max(b.bottom, k.bottom));
                 return WindowInsets.CONSUMED;
             });
         }
@@ -199,6 +207,7 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PROOF_CAMERA || requestCode == REQ_PROOF_GALLERY) { onProofResult(requestCode, resultCode, data); return; }
         if (requestCode != REQ_CAMERA && requestCode != REQ_GALLERY) return;
         Uri img = null;
         if (resultCode == RESULT_OK) {
@@ -220,6 +229,265 @@ public class MainActivity extends Activity {
         } else {
             ReceiptReader.readOnPhone(getApplicationContext(), img, this::toPage);
         }
+    }
+
+    /* ---------- Pay: payment screenshots ---------- */
+    private static final int REQ_PROOF_CAMERA = 43, REQ_PROOF_GALLERY = 44;
+    private String proofLabel = "";
+
+    /** a saved payment screenshot, kept privately in the app; ids are letters and digits only */
+    private File proofFile(String id) {
+        if (id == null || !id.matches("[a-z0-9]{1,40}")) return null;
+        return new File(new File(getFilesDir(), "proofs"), id + ".jpg");
+    }
+
+    private void toPay(String json) {
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__payProof&&window.__payProof(" + json + ")", null); });
+    }
+
+    private void startProof(String source, String label) {
+        proofLabel = label == null ? "" : label;
+        try {
+            if ("camera".equals(source)) {
+                File dir = new File(getCacheDir(), "scans");
+                if (!dir.exists()) dir.mkdirs();
+                pendingPhoto = new File(dir, "proof-tmp.jpg");
+                Uri out = FileProvider.getUriForFile(this, "com.nishant.nrrlcalc.files", pendingPhoto);
+                Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                i.putExtra(MediaStore.EXTRA_OUTPUT, out);
+                i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivityForResult(i, REQ_PROOF_CAMERA);
+            } else {
+                Intent i;
+                if (Build.VERSION.SDK_INT >= 33) i = new Intent(MediaStore.ACTION_PICK_IMAGES);
+                else { i = new Intent(Intent.ACTION_GET_CONTENT); i.setType("image/*"); i.addCategory(Intent.CATEGORY_OPENABLE); }
+                startActivityForResult(i, REQ_PROOF_GALLERY);
+            }
+        } catch (Exception e) {
+            toPay("{\"error\":\"" + ("camera".equals(source) ? "No camera app found on this phone." : "Couldn't open your photos.") + "\"}");
+        }
+    }
+
+    private void onProofResult(int requestCode, int resultCode, Intent data) {
+        Uri img = null;
+        if (resultCode == RESULT_OK) {
+            if (requestCode == REQ_PROOF_CAMERA && pendingPhoto != null && pendingPhoto.length() > 0) img = Uri.fromFile(pendingPhoto);
+            else if (requestCode == REQ_PROOF_GALLERY && data != null) img = data.getData();
+        }
+        if (img == null) { toPay("{\"cancel\":true}"); return; }
+        final Uri src = img;
+        final String label = proofLabel;
+        new Thread(() -> {
+            try {
+                android.graphics.Bitmap bmp = loadUpright(src, 1600);
+                String id = "p" + System.currentTimeMillis();
+                File f = proofFile(id);
+                f.getParentFile().mkdirs();
+                try (FileOutputStream os = new FileOutputStream(f)) { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, os); }
+                boolean album = copyToAlbum(f, label);
+                bmp.recycle();
+                toPay("{\"id\":\"" + id + "\",\"album\":" + album + "}");
+            } catch (Exception e) {
+                toPay("{\"error\":\"Couldn't save that photo.\"}");
+            }
+        }).start();
+    }
+
+    /** decode at most maxSide, turned upright from the camera's EXIF */
+    private android.graphics.Bitmap loadUpright(Uri uri, int maxSide) throws Exception {
+        android.graphics.BitmapFactory.Options b = new android.graphics.BitmapFactory.Options();
+        b.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(uri)) { android.graphics.BitmapFactory.decodeStream(in, null, b); }
+        if (b.outWidth <= 0) throw new IOException("not an image");
+        int sample = 1;
+        while (Math.max(b.outWidth, b.outHeight) / (sample * 2) >= maxSide) sample *= 2;
+        android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+        o.inSampleSize = sample;
+        android.graphics.Bitmap bmp;
+        try (InputStream in = getContentResolver().openInputStream(uri)) { bmp = android.graphics.BitmapFactory.decodeStream(in, null, o); }
+        if (bmp == null) throw new IOException("not an image");
+        int rot = 0;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            int e = new android.media.ExifInterface(in).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
+            rot = e == 6 ? 90 : e == 3 ? 180 : e == 8 ? 270 : 0;
+        } catch (Exception ignored) {}
+        float scale = Math.min(1f, maxSide / (float) Math.max(bmp.getWidth(), bmp.getHeight()));
+        if (rot != 0 || scale < 1f) {
+            android.graphics.Matrix m = new android.graphics.Matrix();
+            m.postScale(scale, scale);
+            m.postRotate(rot);
+            android.graphics.Bitmap t = android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+            if (t != bmp) bmp.recycle();
+            bmp = t;
+        }
+        return bmp;
+    }
+
+    /** also keep a copy in the phone's gallery, album "NRRL Payments" (Android 10+, no permission needed) */
+    private boolean copyToAlbum(File f, String label) {
+        if (Build.VERSION.SDK_INT < 29) return false;
+        try {
+            String name = (label == null || label.isEmpty() ? "Payment" : label).replaceAll("[^A-Za-z0-9 ._-]", "").trim();
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put(MediaStore.Images.Media.DISPLAY_NAME, name + ".jpg");
+            v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/NRRL Payments");
+            Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (u == null) return false;
+            try (java.io.OutputStream os = getContentResolver().openOutputStream(u); java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                byte[] buf = new byte[16384]; int n;
+                while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+            }
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    /** share a file; with a phone number, open that person's WhatsApp chat directly (falls back to the share sheet) */
+    private void sendFile(File f, String mime, String text, String phone) {
+        Uri uri = FileProvider.getUriForFile(this, "com.nishant.nrrlcalc.files", f);
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType(mime);
+        i.putExtra(Intent.EXTRA_STREAM, uri);
+        if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+        i.setClipData(ClipData.newRawUri(f.getName(), uri));
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        if (phone != null && phone.matches("\\d{10,13}")) {
+            for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+                try {
+                    Intent w = new Intent(i);
+                    w.setPackage(pkg);
+                    w.putExtra("jid", phone + "@s.whatsapp.net");
+                    startActivity(w);
+                    return;
+                } catch (Exception ignored) {}
+            }
+        }
+        try { startActivity(Intent.createChooser(i, "Send payment summary")); }
+        catch (Exception e) { Toast.makeText(this, "Couldn't share the file", Toast.LENGTH_SHORT).show(); }
+    }
+
+    /** A4 PDF: header, totals, a table of payments, then the payment screenshots */
+    private File buildPdf(org.json.JSONObject d) throws Exception {
+        final int W = 595, H = 842, M = 40;
+        android.graphics.pdf.PdfDocument doc = new android.graphics.pdf.PdfDocument();
+        android.graphics.Paint t = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        android.graphics.Paint line = new android.graphics.Paint();
+        line.setColor(0xFFDDD6C8); line.setStrokeWidth(0.8f);
+        android.graphics.Paint gold = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        gold.setColor(0xFFB8862B);
+        org.json.JSONArray rows = d.getJSONArray("rows");
+        int pageNo = 1;
+        android.graphics.pdf.PdfDocument.Page page = doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(W, H, pageNo).create());
+        android.graphics.Canvas c = page.getCanvas();
+        // header band
+        android.graphics.Paint band = new android.graphics.Paint(); band.setColor(0xFF111014);
+        c.drawRect(0, 0, W, 118, band);
+        c.drawRect(0, 118, W, 121, gold);
+        t.setColor(0xFFE4B95C); t.setTextSize(11); t.setLetterSpacing(0.2f); t.setFakeBoldText(true);
+        c.drawText("NRRL · PAYMENTS RECEIVED", M, 34, t);
+        t.setLetterSpacing(0); t.setColor(0xFFFFFFFF); t.setTextSize(22);
+        c.drawText(ell(d.optString("holder"), t, W - 2 * M), M, 64, t);
+        t.setFakeBoldText(false); t.setTextSize(11.5f); t.setColor(0xFFBFB9AE);
+        c.drawText(ell(d.optString("vpa") + "   ·   " + d.optString("date"), t, W - 2 * M), M, 86, t);
+        c.drawText(d.optString("generated"), M, 104, t);
+        // totals
+        int y = 160;
+        t.setColor(0xFF6B6559); t.setTextSize(10); t.setLetterSpacing(0.12f);
+        c.drawText("PAYMENTS", M, y, t); c.drawText("TOTAL RECEIVED", M + 170, y, t);
+        t.setLetterSpacing(0); t.setColor(0xFF15130F); t.setTextSize(28); t.setFakeBoldText(true);
+        c.drawText(d.optString("count"), M, y + 34, t);
+        t.setColor(0xFFB8862B);
+        c.drawText(d.optString("total"), M + 170, y + 34, t);
+        t.setFakeBoldText(false);
+        y += 64;
+        // table
+        float[] col = {M, M + 34, M + 110, M + 210};
+        int amtRight = W - M;
+        t.setTextSize(9.5f); t.setColor(0xFF6B6559); t.setLetterSpacing(0.1f);
+        c.drawText("#", col[0], y, t); c.drawText("TIME", col[1], y, t); c.drawText("SCREENSHOT", col[2], y, t); c.drawText("NOTE", col[3], y, t);
+        t.setTextAlign(android.graphics.Paint.Align.RIGHT); c.drawText("AMOUNT", amtRight, y, t); t.setTextAlign(android.graphics.Paint.Align.LEFT);
+        t.setLetterSpacing(0);
+        y += 8; c.drawLine(M, y, W - M, y, line); y += 18;
+        java.util.List<Object[]> shots = new java.util.ArrayList<>();
+        for (int r = 0; r < rows.length(); r++) {
+            if (y > H - 70) {
+                doc.finishPage(page); pageNo++;
+                page = doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(W, H, pageNo).create());
+                c = page.getCanvas(); y = 60;
+            }
+            org.json.JSONObject row = rows.getJSONObject(r);
+            String proof = row.optString("proof", "");
+            t.setTextSize(11.5f); t.setColor(0xFF15130F);
+            c.drawText(String.valueOf(r + 1), col[0], y, t);
+            c.drawText(row.optString("time"), col[1], y, t);
+            t.setColor(proof.isEmpty() ? 0xFFAAA399 : 0xFF2E8B57);
+            c.drawText(proof.isEmpty() ? "—" : "Attached (" + (shots.size() + 1) + ")", col[2], y, t);
+            t.setColor(0xFF4A453C);
+            c.drawText(ell(row.optString("note"), t, amtRight - col[3] - 90), col[3], y, t);
+            t.setColor(0xFF15130F); t.setFakeBoldText(true); t.setTextAlign(android.graphics.Paint.Align.RIGHT);
+            c.drawText(row.optString("amt"), amtRight, y, t);
+            t.setFakeBoldText(false); t.setTextAlign(android.graphics.Paint.Align.LEFT);
+            if (!proof.isEmpty()) shots.add(new Object[]{proof, (r + 1) + " · " + row.optString("time") + " · " + row.optString("amt")});
+            y += 10; c.drawLine(M, y, W - M, y, line); y += 18;
+        }
+        y += 4;
+        t.setTextSize(12); t.setFakeBoldText(true); t.setColor(0xFF15130F);
+        c.drawText("Total", col[1], y, t);
+        t.setTextAlign(android.graphics.Paint.Align.RIGHT); t.setColor(0xFFB8862B);
+        c.drawText(d.optString("total"), amtRight, y, t);
+        t.setTextAlign(android.graphics.Paint.Align.LEFT); t.setFakeBoldText(false);
+        // screenshots: 3 per row
+        if (!shots.isEmpty()) {
+            final int gap = 14, cw = (W - 2 * M - 2 * gap) / 3, ch = (int) (cw * 2.0);
+            int x = 0;
+            y += 34;
+            boolean titled = false;
+            for (Object[] sh : shots) {
+                File pf = proofFile((String) sh[0]);
+                if (pf == null || !pf.exists()) continue;
+                if (!titled || y + ch + 24 > H - 30) {
+                    if (y + ch + 50 > H - 30) {
+                        doc.finishPage(page); pageNo++;
+                        page = doc.startPage(new android.graphics.pdf.PdfDocument.PageInfo.Builder(W, H, pageNo).create());
+                        c = page.getCanvas(); y = 50; x = 0;
+                    }
+                    if (!titled) {
+                        t.setTextSize(9.5f); t.setColor(0xFF6B6559); t.setLetterSpacing(0.1f);
+                        c.drawText("PAYMENT SCREENSHOTS", M, y, t); t.setLetterSpacing(0); y += 14; titled = true;
+                    }
+                }
+                android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+                o.inSampleSize = 2;
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(pf.getAbsolutePath(), o);
+                if (bmp == null) continue;
+                float sc = Math.min(cw / (float) bmp.getWidth(), ch / (float) bmp.getHeight());
+                int bw = (int) (bmp.getWidth() * sc), bh = (int) (bmp.getHeight() * sc);
+                int left = M + x * (cw + gap);
+                android.graphics.Rect dst = new android.graphics.Rect(left + (cw - bw) / 2, y, left + (cw - bw) / 2 + bw, y + bh);
+                c.drawBitmap(bmp, null, dst, new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+                android.graphics.Paint fr = new android.graphics.Paint(); fr.setStyle(android.graphics.Paint.Style.STROKE); fr.setColor(0xFFDDD6C8);
+                c.drawRect(dst, fr);
+                bmp.recycle();
+                t.setTextSize(9); t.setColor(0xFF4A453C);
+                c.drawText(ell((String) sh[1], t, cw), left, y + ch + 13, t);
+                x++;
+                if (x == 3) { x = 0; y += ch + 26; }
+            }
+        }
+        doc.finishPage(page);
+        File dir = new File(getCacheDir(), "shared");
+        dir.mkdirs();
+        File f = new File(dir, d.optString("file", "payments.pdf").replaceAll("[^A-Za-z0-9._-]", "_"));
+        try (FileOutputStream os = new FileOutputStream(f)) { doc.writeTo(os); }
+        doc.close();
+        return f;
+    }
+
+    private static String ell(String s, android.graphics.Paint p, float max) {
+        if (s == null) return "";
+        if (p.measureText(s) <= max) return s;
+        while (s.length() > 1 && p.measureText(s + "…") > max) s = s.substring(0, s.length() - 1);
+        return s + "…";
     }
 
     private void readGemini() { readGemini(null); }
@@ -342,6 +610,72 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
             });
+        }
+
+        /** Pay: attach a payment screenshot. source = "camera" or "gallery"; label names the gallery copy */
+        @JavascriptInterface
+        public void proofPhoto(final String source, final String label) { runOnUiThread(() -> startProof(source, label)); }
+
+        @JavascriptInterface
+        public void deleteProof(String id) { File f = proofFile(id); if (f != null) f.delete(); }
+
+        /** Pay: the payments record, also kept natively in case the page's storage is ever cleared */
+        @JavascriptInterface
+        public void saveLog(String json) { getSharedPreferences("pay", MODE_PRIVATE).edit().putString("log", json).apply(); }
+
+        @JavascriptInterface
+        public String loadLog() { return getSharedPreferences("pay", MODE_PRIVATE).getString("log", ""); }
+
+        /** Pay: build the day's payment summary as a PDF and send it (to the QR holder's WhatsApp when a number is given) */
+        @JavascriptInterface
+        public void sharePdf(final String json) {
+            new Thread(() -> {
+                try {
+                    File f = buildPdf(new org.json.JSONObject(json));
+                    final String phone = new org.json.JSONObject(json).optString("phone", "");
+                    final String text = new org.json.JSONObject(json).optString("text", "");
+                    runOnUiThread(() -> sendFile(f, "application/pdf", text, phone));
+                } catch (Exception e) {
+                    runOnUiThread(() -> Toast.makeText(MainActivity.this, "Couldn't make the PDF", Toast.LENGTH_SHORT).show());
+                }
+            }).start();
+        }
+
+        /** Pay: send a day's summary as text to WhatsApp or any app */
+        @JavascriptInterface
+        public void shareText(final String text) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, "Send payment summary"));
+                } catch (Exception ignored) {}
+            });
+        }
+
+        /** Pay: share a text file (the year's payments as CSV) */
+        @JavascriptInterface
+        public void shareFile(final String name, final String text, final String mime) {
+            try {
+                File dir = new File(getCacheDir(), "shared");
+                dir.mkdirs();
+                final File f = new File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(text.getBytes("UTF-8")); }
+                runOnUiThread(() -> {
+                    try {
+                        Uri uri = FileProvider.getUriForFile(MainActivity.this, "com.nishant.nrrlcalc.files", f);
+                        Intent i = new Intent(Intent.ACTION_SEND);
+                        i.setType(mime);
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        i.setClipData(ClipData.newRawUri(name, uri));
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(i, "Save or send"));
+                    } catch (Exception e) { Toast.makeText(MainActivity.this, "Couldn't share the file", Toast.LENGTH_SHORT).show(); }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, "Couldn't share the file", Toast.LENGTH_SHORT).show());
+            }
         }
 
         /** Pay: keep the screen on while the full-screen QR is showing */

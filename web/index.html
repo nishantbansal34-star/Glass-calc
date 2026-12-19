@@ -412,6 +412,7 @@ html.lite .icon-btn.quick::after{animation:none;opacity:0}
 
 /* ===== Pay: Orbe Pay UPI QR inside the calculator ===== */
 #payScrim .sheet{max-height:92%}
+.pay>*{flex-shrink:0}
 .pay{--p-mut:rgba(245,245,247,.58);--p-c:#2C4A7A;overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-height:0;padding-bottom:4px}
 .pay .lbl{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--p-mut)}
 .pay .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -500,6 +501,56 @@ html.neon .pform .acts3 .solid{background:linear-gradient(140deg,#A6F4FF,#5BE7FF
 .pay-present .who{font-size:17px}
 .pay-present .txt-btn{padding:11px 34px;font-size:15px}
 #payBtn svg{fill:none}
+/* ===== Pay: payment received + payments record ===== */
+.big-btn.good{background:linear-gradient(155deg,#8BEBC2,#4FD1A5 45%,#2A9C76);color:#03150D;border-color:transparent;flex-direction:row;justify-content:center;padding:14px;font-size:15px}
+.big-btn.good svg{stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px}
+.big-btn.gold svg{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pay .txt-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;vertical-align:-3px;margin-right:4px}
+.rtick{align-self:center;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#8BEBC2,#2A9C76);box-shadow:0 0 0 6px rgba(79,209,165,.14),0 10px 40px -8px rgba(79,209,165,.7);animation:rPop .45s cubic-bezier(.34,1.56,.64,1)}
+.rtick.sm{width:46px;height:46px}
+.rtick svg{width:58%;height:58%;stroke:#03150D;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes rPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.proof{display:flex;flex-direction:column;gap:8px;align-items:center}
+.proof img{max-width:100%;max-height:260px;border-radius:14px;border:1px solid var(--edge-soft);object-fit:contain;background:#111}
+.pacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ltoday{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(79,209,165,.08);border:1px solid rgba(79,209,165,.3)}
+.ltoday span{font-size:13px;color:#8BEBC2;font-weight:600}.ltoday b{font-family:"Sora",sans-serif;font-weight:400;font-size:22px;margin-left:auto}.ltoday small{font-size:12px;color:var(--p-mut)}
+.ltot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
+.ltot small{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--p-mut)}
+.ltot b{font-family:"Sora",sans-serif;font-weight:300;font-size:38px;color:var(--ink)}
+.ltot span{font-size:13px;color:var(--p-mut)}
+.laccts{display:flex;flex-direction:column;gap:6px}
+.lacct{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid var(--edge-soft);background:var(--glass);color:var(--ink);text-align:left;font-size:14px}
+.lacct i{width:26px;height:17px;border-radius:4px;flex:none;background:linear-gradient(118deg,transparent 35%,rgba(255,255,255,.25) 50%,transparent 62%),linear-gradient(140deg,color-mix(in srgb,var(--k,#555) 75%,#fff 10%),color-mix(in srgb,var(--k,#555) 30%,#000))}
+.lacct span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lacct small{color:var(--p-mut);font-size:11.5px}
+.lacct b{font-weight:600}
+.lacct[aria-pressed="true"]{border-color:rgba(var(--acc),.7);background:rgba(var(--acc),.08)}
+.llist{display:flex;flex-direction:column;gap:6px}
+.lmon{display:flex;justify-content:space-between;padding:8px 4px 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--p-mut)}
+.lmon b{color:var(--gold);letter-spacing:0}
+.lent{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--edge-soft);color:var(--ink);text-align:left}
+.lent .tk{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(79,209,165,.18)}
+.lent .tk svg{width:15px;height:15px;stroke:#4FD1A5;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lent .lm{flex:1;min-width:0}.lent .lm b{display:block;font-size:15px}
+.lent .lm small{display:block;font-size:12px;color:var(--p-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lent img{width:34px;height:48px;object-fit:cover;border-radius:6px;flex:none;border:1px solid var(--edge-soft)}
+.lent .nop svg{width:18px;height:18px;stroke:rgba(245,245,247,.3);fill:none;stroke-width:1.6}
+.ent-meta{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;color:var(--p-mut);text-align:center}
+.ent-meta b{color:var(--ink);font-size:15px}
+.dcard{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:18px;border:1px solid var(--edge-soft);background:linear-gradient(160deg,color-mix(in srgb,var(--k) 22%,transparent),rgba(255,255,255,.02) 60%)}
+.dname{display:flex;align-items:center;gap:9px;min-width:0}
+.dname i{width:30px;height:20px;border-radius:5px;flex:none;background:linear-gradient(118deg,transparent 35%,rgba(255,255,255,.25) 50%,transparent 62%),linear-gradient(140deg,color-mix(in srgb,var(--k) 75%,#fff 10%),color-mix(in srgb,var(--k) 30%,#000))}
+.dname b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtot{font-family:"Sora",sans-serif;font-weight:400;font-size:20px;color:var(--gold)}
+.dsub{font-size:12px;color:var(--p-mut);margin-top:-4px}
+.dlist{display:flex;flex-direction:column;border-top:1px solid var(--edge-soft)}
+.dlist div{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.dlist span{color:var(--p-mut);flex:none}.dlist .dn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlist i svg{width:14px;height:14px;stroke:#4FD1A5;fill:none;stroke-width:1.8;vertical-align:-2px}
+.dlist b{margin-left:auto;font-weight:600}
+input.pchip{font:inherit;font-size:13px;color-scheme:dark}
+.pay-present .pview{max-width:100%;max-height:78vh;border-radius:14px;object-fit:contain}
+
 </style>
 <script>try{if(localStorage.getItem("theme")!=="gold")document.documentElement.classList.add("neon")}catch(e){document.documentElement.classList.add("neon")}</script>
 
@@ -600,7 +651,7 @@ html.neon .pform .acts3 .solid{background:linear-gradient(140deg,#A6F4FF,#5BE7FF
   <div class="sheet glass" role="dialog" aria-label="Collect payment">
     <div class="sheet-head">
       <h2 id="payTitle">Collect payment</h2>
-      <div class="acts"><button class="txt-btn" id="payEdit" aria-label="Edit selected QR">Edit QR</button><button class="txt-btn" id="closePay">Close</button></div>
+      <div class="acts"><button class="txt-btn" id="payLog">Payments</button><button class="txt-btn" id="closePay">Close</button></div>
     </div>
     <div class="pay" id="payBody"></div>
   </div>
@@ -1675,6 +1726,9 @@ window.__payBack = function(){
   if(closePresent()) return true;
   if(!isOpen($("payScrim"))) return false;
   if(PV.view==="edit" || PV.view==="note" || PV.view==="share"){ PV.view = PV.back || "req"; renderPay(); return true; }
+  if(PV.view==="recv"){ dropRecv(); PV.view = "qr"; renderPay(); return true; }
+  if(PV.view==="entry" || PV.view==="day"){ PV.view = "log"; renderPay(); return true; }
+  if(PV.view==="log"){ PV.view = PV.logBack==="qr" ? "qr" : "req"; renderPay(); return true; }
   if(PV.view==="qr"){ PV.view = "req"; renderPay(); return true; }
   closePay(); return true;
 };
@@ -1684,11 +1738,12 @@ const ICO = {
   full:'<svg viewBox="0 0 18 18"><path d="M2.5 6.5v-4h4M15.5 6.5v-4h-4M2.5 11.5v4h4M15.5 11.5v4h-4"/></svg>',
   tick:'<svg viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 3"/></svg>'
 };
-function cardsHTML(){
-  return `<div class="pcards" id="pCards">${PS.accounts.map(a=>`<button type="button" class="vcard" style="--k:${pEsc(a.color)}" data-acct="${pEsc(a.id)}" aria-pressed="${a.id===PS.active}">
+function cardsHTML(attr, sel, add){
+  attr = attr || "acct"; if(sel===undefined) sel = PS.active; if(add===undefined) add = true;
+  return `<div class="pcards" id="pCards">${PS.accounts.map(a=>`<button type="button" class="vcard" style="--k:${pEsc(a.color)}" data-${attr}="${pEsc(a.id)}" aria-pressed="${a.id===sel}">
     <span class="top"><span class="chipdot"></span><span class="tick">${ICO.tick}</span></span>
     <span><b>${pEsc(a.label)}</b><small>${pEsc(a.vpa)}</small></span></button>`).join("")}
-    <button type="button" class="vcard add" data-act="add"><span>+</span>Add QR</button></div>`;
+    ${add ? '<button type="button" class="vcard add" data-act="add"><span>+</span>Add QR</button>' : ""}</div>`;
 }
 function scrollActiveCard(){
   const s = $("pCards"); if(!s) return; const el = s.querySelector('[aria-pressed="true"]'); if(!el) return;
@@ -1699,14 +1754,19 @@ const warnHTML = (msg) => `<div class="pwarn"><i>●</i><span>${msg}</span></div
 function renderPay(dir, reveal){
   const B = $("payBody"), a = pActive();
   if(a) B.style.setProperty("--p-c", a.color);
-  $("payEdit").hidden = !(PV.view==="req" || PV.view==="qr") || !a;
-  $("payTitle").textContent = {req:"Collect payment", qr:"Payment request", edit: PV.edit && PV.edit.isNew ? "Add a QR" : "Edit QR", note:"Note for payer", share:"Share this QR"}[PV.view];
+  $("payLog").hidden = !(PV.view==="req" || PV.view==="qr");
+  $("payTitle").textContent = {req:"Collect payment", qr:"Payment request", edit: PV.edit && PV.edit.isNew ? "Add a QR" : "Edit QR", note:"Note for payer", share:"Share this QR",
+    recv:"Payment received", log:"Payments", entry:"Payment", day:"Day summary"}[PV.view];
+  if(PV.view==="recv") return renderRecv(B);
+  if(PV.view==="log") return renderLog(B);
+  if(PV.view==="entry") return renderEntry(B);
+  if(PV.view==="day") return renderDay(B);
 
   if(PV.view==="req"){
     const n = pParse(PV.amt), ca = PV.calcAmt;
     const chips = [ ca ? `<button type="button" class="pchip calc" data-v="${ca}">Calc ${pMoney(ca)}</button>` : "",
       ...[100,200,500,1000,2000,5000].map(v=>`<button type="button" class="pchip" data-v="${v}">${pMoney(v)}</button>`) ].join("");
-    B.innerHTML = `<div class="row"><span class="lbl">Collect into</span></div>${cardsHTML()}
+    B.innerHTML = `<div class="row"><span class="lbl">Collect into</span>${a ? '<button type="button" class="txt-btn" data-act="editqr">Edit QR</button>' : ""}</div>${cardsHTML()}
       ${pSample(a) ? warnHTML("<b>Sample UPI ID.</b> Tap <b>Edit QR</b> and enter your real UPI ID before collecting.") : ""}
       <div class="pamt"><span class="rs">₹</span><input id="pAmt" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="0" value="${pEsc(PV.amt)}" aria-label="Amount"></div>
       <div class="pchips" id="pChips">${chips}</div>
@@ -1732,9 +1792,10 @@ function renderPay(dir, reveal){
       </article>
       ${pSample(a) ? warnHTML("<b>Sample UPI ID.</b> Don't collect money with it.") : ""}
       ${PS.accounts.length>1 ? `<div class="pdots">${PS.accounts.map(x=>`<button type="button" data-dot="${pEsc(x.id)}" aria-label="${pEsc(x.label)}" aria-current="${x.id===a.id}"></button>`).join("")}</div><p class="phint">Swipe the card to switch QR</p>` : ""}
-      <button type="button" class="big-btn gold" data-act="share">${ICO.share}Share QR</button>
-      <div class="duo"><button type="button" class="big-btn" data-act="full">${ICO.full}Full screen</button><button type="button" class="big-btn" data-act="copy">Copy UPI ID</button></div>
-      <div class="duo"><button type="button" class="big-btn" data-act="change">Change amount</button><button type="button" class="big-btn" data-act="new">New request</button></div>`;
+      <button type="button" class="big-btn good" data-act="recv">${ICO2.check}Payment received</button>
+      <div class="duo"><button type="button" class="big-btn gold" data-act="share">${ICO.share}Share QR</button><button type="button" class="big-btn" data-act="full">${ICO.full}Full screen</button></div>
+      <div class="duo"><button type="button" class="big-btn" data-act="copy">Copy UPI ID</button><button type="button" class="big-btn" data-act="change">Change amount</button></div>
+      <button type="button" class="big-btn" data-act="new">New request</button>`;
     try{ $("pQr").appendChild(makeQR(PV.cur.link, 480)); }
     catch(e){ $("pQr").textContent = "Couldn't make this QR. Try a shorter note."; PV.cur = null; }
     const sb = B.querySelector('[data-act="share"]'); if(sb) sb.disabled = !PV.cur;
@@ -1756,6 +1817,7 @@ function renderPay(dir, reveal){
       <label>Name this QR<input id="fLabel" placeholder="Shop counter, Wholesale, Personal…" value="${pEsc(acct.label)}"></label>
       <label>UPI ID<input id="fVpa" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="yourname@okhdfcbank" value="${sample?"":pEsc(acct.vpa)}"></label>
       <label>Name customers see<input id="fName" placeholder="Business or account holder name" value="${sample?"":pEsc(acct.name)}"></label>
+      <label>Holder's WhatsApp number (optional, for day summaries)<input id="fPhone" inputmode="tel" autocomplete="off" placeholder="98XXXXXXXX" value="${pEsc(String(acct.phone||"").replace(/^91(?=\d{10}$)/,""))}"></label>
       <label>Card finish<div class="swatches">${PALETTE.map(([nm,c])=>`<button type="button" data-c="${c}" aria-label="${nm}" aria-pressed="${c.toLowerCase()===String(E.color).toLowerCase()}" style="background:linear-gradient(118deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 62%),linear-gradient(140deg,${c},color-mix(in srgb,${c} 35%,#000))"></button>`).join("")}</div></label>
       <p class="tip">Find your UPI ID in your bank or UPI app under Profile. It looks like name@bank. After saving, pay ₹1 to it from another phone to check it reaches the right account.</p>
       <p class="err" id="fErr"></p>
@@ -1781,7 +1843,7 @@ function editQR(acct){
 
 $("payBtn").addEventListener("click", ()=>openPay());
 $("closePay").addEventListener("click", closePay);
-$("payEdit").addEventListener("click", ()=>editQR(pActive()));
+
 $("payScrim").addEventListener("click", e=>{ if(e.target.id==="payScrim") closePay(); });
 
 $("payBody").addEventListener("input", e=>{
@@ -1803,7 +1865,10 @@ $("payBody").addEventListener("submit", e=>{
     if(!label) return err.textContent = "Give this QR a name, like Shop counter.";
     if(!/^[a-z0-9.\-_]{2,256}@[a-z][a-z0-9.\-]{1,64}$/.test(vpa)) return err.textContent = "That UPI ID doesn't look right. It should look like name@bank.";
     if(!name) return err.textContent = "Add the name customers will see when they pay.";
-    const rec = { id:E.acct.id, label, vpa, name, color:E.color }, i = PS.accounts.findIndex(a=>a.id===rec.id);
+    let ph = $("fPhone").value.replace(/\D/g,"");
+    if(ph.length===10) ph = "91"+ph; else if(ph.length===11 && ph[0]==="0") ph = "91"+ph.slice(1);
+    if(ph && !/^\d{12,13}$/.test(ph)) return err.textContent = "WhatsApp number should be 10 digits, like 98XXXXXXXX.";
+    const rec = { id:E.acct.id, label, vpa, name, color:E.color, phone:ph }, i = PS.accounts.findIndex(a=>a.id===rec.id);
     if(i>=0) PS.accounts[i] = rec; else PS.accounts.push(rec);
     PS.active = rec.id; paySave(); toast("QR saved"); buzz();
     PV.view = PV.back==="qr" && pParse(PV.amt) ? "qr" : "req"; PV.edit = null; renderPay(0, true);
@@ -1813,12 +1878,13 @@ $("payBody").addEventListener("click", e=>{
   const card = e.target.closest("[data-acct]");
   if(card){ PS.active = card.dataset.acct; paySave(); buzz(); renderPay(); return; }
   const dot = e.target.closest("[data-dot]"); if(dot){ goTo(dot.dataset.dot); return; }
-  const chip = e.target.closest(".pchip"); if(chip){ PV.amt = amtStr(+chip.dataset.v); buzz(); renderPay(); return; }
+  const chip = e.target.closest(".pchip[data-v]"); if(chip){ PV.amt = amtStr(+chip.dataset.v); buzz(); renderPay(); return; }
   const sw = e.target.closest(".swatches button");
   if(sw){ e.preventDefault(); PV.edit.color = sw.dataset.c; $("payBody").querySelectorAll(".swatches button").forEach(x=>x.setAttribute("aria-pressed", x===sw)); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
   const act = b.dataset.act;
   if(act==="add") return editQR(null);
+  if(act==="editqr") return editQR(pActive());
   if(act==="note"){ PV.back = "req"; PV.view = "note"; return renderPay(); }
   if(act==="noteclear"){ PV.note = ""; PV.view = PV.back || "req"; return renderPay(); }
   if(act==="show"){ if(pParse(PV.amt)){ PV.view = "qr"; buzz(); renderPay(0, true); } return; }
@@ -1935,6 +2001,227 @@ async function shareQR(btn){
   }catch(e){ toast("Couldn't make the image. Try again."); }
   finally{ btn.disabled = !PV.cur; }
 }
+
+/* ---------- Payments record: mark a QR payment received, attach its screenshot, keep the year ----------
+   Kept in local storage and mirrored natively (NRRL.saveLog) so it survives the page's storage being cleared.
+   Screenshots are saved by the app (files/proofs, plus a copy in Gallery > NRRL Payments). */
+const LOG_KEY = "nrrl-pay.log";
+let PLOG = [];
+try{ PLOG = JSON.parse(localStorage.getItem(LOG_KEY)||"[]") || []; }catch(e){ PLOG = []; }
+if(!PLOG.length){ try{ const n = window.NRRL && NRRL.loadLog && NRRL.loadLog(); if(n) PLOG = JSON.parse(n) || []; }catch(e){} }
+function logSave(){ const j = JSON.stringify(PLOG); try{ localStorage.setItem(LOG_KEY, j); }catch(e){} try{ window.NRRL && NRRL.saveLog && NRRL.saveLog(j); }catch(e){} }
+const pad2 = n => String(n).padStart(2,"0");
+const dKey = t => { const d = new Date(t); return d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()); };
+const tStr = t => new Date(t).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+const dStr = t => new Date(t).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const keyToT = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d, 12).getTime(); };
+const proofUrl = id => "proofs/" + id + ".jpg";
+const inApp2 = () => !!(window.NRRL && NRRL.proofPhoto);
+const sumOf = list => Math.round(list.reduce((s,e)=>s+e.amt,0)*100)/100;
+const ICO2 = {
+  check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  cam:'<svg viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.4-2h5l1.4 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></svg>',
+  pic:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M20 15l-4.5-4.5L6 20"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24"><path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z"/><path d="M14 3.5v5h5M9 13h6M9 16.5h4"/></svg>'
+};
+function acctOf(id){ return PS.accounts.find(a=>a.id===id); }
+
+function proofBlock(id){
+  if(id) return `<div class="proof"><img src="${proofUrl(id)}" alt="Payment screenshot" data-view="${pEsc(id)}">
+      <div class="pacts"><button type="button" class="txt-btn" data-act="proofcam">${ICO2.cam}Retake</button><button type="button" class="txt-btn" data-act="proofgal">${ICO2.pic}Change</button><button type="button" class="txt-btn danger" data-act="rmproof">Remove</button></div></div>`;
+  return `<div class="duo"><button type="button" class="big-btn" data-act="proofcam">${ICO2.cam}Camera</button><button type="button" class="big-btn" data-act="proofgal">${ICO2.pic}Screenshot</button></div>
+    ${inApp2() ? "" : `<p class="phint" style="margin:0">Photos can be attached in the app.</p>`}`;
+}
+function askProof(src, forWho, amt, label){
+  if(!inApp2()){ toast("Photos work in the app"); return; }
+  PV.proofFor = forWho;
+  const now = new Date();
+  try{ NRRL.proofPhoto(src, `${dKey(now)} ${pad2(now.getHours())}${pad2(now.getMinutes())} Rs${amt} ${label}`); }catch(e){ toast("Couldn't open the camera"); }
+}
+window.__payProof = function(m){
+  if(!m || m.cancel) return;
+  if(m.error){ toast(m.error); return; }
+  if(!m.id) return;
+  if(PV.proofFor==="r" && PV.r){
+    if(PV.r.proof){ try{ NRRL.deleteProof(PV.r.proof); }catch(e){} }
+    PV.r.proof = m.id;
+  } else {
+    const e = PLOG.find(x=>x.id===PV.proofFor);
+    if(!e){ try{ NRRL.deleteProof(m.id); }catch(_){} return; }
+    if(e.proof){ try{ NRRL.deleteProof(e.proof); }catch(_){} }
+    e.proof = m.id; logSave();
+  }
+  toast(m.album ? "Screenshot saved · also in Gallery › NRRL Payments" : "Screenshot saved"); buzz();
+  if(isOpen($("payScrim"))) renderPay();
+};
+
+function openRecv(){
+  const c = PV.cur; if(!c) return;
+  PV.r = { amt:amtStr(c.n), acct:c.a.id, note:PV.note, proof:"" };
+  PV.view = "recv"; buzz(); renderPay();
+}
+function dropRecv(){ if(PV.r && PV.r.proof){ try{ NRRL.deleteProof(PV.r.proof); }catch(e){} } PV.r = null; }
+function openLog(from){ PV.logBack = from || PV.view; PV.view = "log"; PV.logAcct = PV.logAcct || ""; renderPay(); }
+
+function renderRecv(B){
+  const r = PV.r, n = pParse(r.amt), a = acctOf(r.acct);
+  B.innerHTML = `<div class="rtick">${ICO2.check}</div>
+    <div class="pamt"><span class="rs">₹</span><input id="rAmt" inputmode="decimal" autocomplete="off" value="${pEsc(r.amt)}" aria-label="Amount received"></div>
+    <div class="row"><span class="lbl">Received in</span></div>${cardsHTML("racct", r.acct, false)}
+    <form class="pform" onsubmit="return false"><label>Note<input id="rNote" maxlength="60" placeholder="Customer, bill no…" value="${pEsc(r.note)}"></label></form>
+    <div class="row"><span class="lbl">Payment screenshot</span></div>
+    ${proofBlock(r.proof)}
+    <button type="button" class="big-btn good" data-act="saverecv" ${n && a ? "" : "disabled"}>${ICO2.check}${n ? "Save "+pMoney(n)+" received" : "Enter amount"}</button>
+    <button type="button" class="big-btn" data-act="cancelrecv">Cancel</button>`;
+}
+
+function renderLog(B){
+  const nowY = new Date().getFullYear();
+  const years = [...new Set(PLOG.map(e=>new Date(e.t).getFullYear()).concat([nowY]))].sort((a,b)=>b-a);
+  const Y = PV.logYear || nowY;
+  const inY = PLOG.filter(e=>new Date(e.t).getFullYear()===Y);
+  const by = {};
+  inY.forEach(e=>{ const k = e.acct; (by[k] = by[k] || {label:e.label, color:e.color, list:[]}).list.push(e); const cur = acctOf(k); if(cur){ by[k].label = cur.label; by[k].color = cur.color; } });
+  const list = inY.filter(e=>!PV.logAcct || e.acct===PV.logAcct).sort((a,b)=>b.t-a.t);
+  const today = PLOG.filter(e=>dKey(e.t)===dKey(Date.now()));
+  let months = "", curM = "";
+  list.forEach(e=>{
+    const d = new Date(e.t), mk = d.getFullYear()+"-"+d.getMonth();
+    if(mk!==curM){ curM = mk; const ml = list.filter(x=>{ const z = new Date(x.t); return z.getFullYear()+"-"+z.getMonth()===mk; });
+      months += `<div class="lmon"><span>${d.toLocaleDateString("en-IN",{month:"long"})}</span><b>${pMoney(sumOf(ml))}</b></div>`; }
+    months += `<button type="button" class="lent" data-ent="${pEsc(e.id)}"><span class="tk">${ICO2.check}</span>
+      <span class="lm"><b>${pMoney(e.amt)}</b><small>${pEsc(e.label)} · ${d.getDate()} ${d.toLocaleDateString("en-IN",{month:"short"})}, ${tStr(e.t)}${e.note ? " · "+pEsc(e.note) : ""}</small></span>
+      ${e.proof ? `<img src="${proofUrl(e.proof)}" alt="">` : `<span class="nop">${ICO2.cam}</span>`}</button>`;
+  });
+  B.innerHTML = `<div class="ltoday"><span>Today</span><b>${pMoney(sumOf(today))}</b><small>${today.length} payment${today.length===1?"":"s"}</small></div>
+    <button type="button" class="big-btn gold" data-act="day">${ICO2.pdf}Day summary · send PDF</button>
+    ${years.length>1 ? `<div class="pchips">${years.map(y=>`<button type="button" class="pchip${y===Y?" calc":""}" data-year="${y}">${y}</button>`).join("")}</div>` : ""}
+    <div class="ltot"><small>Received in ${Y}</small><b>${pMoney(sumOf(inY))}</b><span>${inY.length} payment${inY.length===1?"":"s"}</span></div>
+    ${Object.keys(by).length ? `<div class="laccts"><button type="button" class="lacct" data-lacct="" aria-pressed="${!PV.logAcct}"><i style="background:var(--gold)"></i><span>All QRs</span><b>${pMoney(sumOf(inY))}</b></button>
+      ${Object.entries(by).map(([k,v])=>`<button type="button" class="lacct" data-lacct="${pEsc(k)}" aria-pressed="${PV.logAcct===k}"><i style="--k:${pEsc(v.color)}"></i><span>${pEsc(v.label)} <small>${v.list.length}</small></span><b>${pMoney(sumOf(v.list))}</b></button>`).join("")}</div>` : ""}
+    ${list.length ? `<div class="llist">${months}</div>` : `<div class="empty" style="text-align:center;padding:18px 6px;opacity:.7">Payments you mark ✓ received show up here.</div>`}
+    ${inY.length ? `<button type="button" class="big-btn" data-act="csv">Export ${Y} (CSV for Excel)</button>` : ""}`;
+}
+
+function renderEntry(B){
+  const e = PLOG.find(x=>x.id===PV.ent); if(!e){ PV.view = "log"; return renderLog(B); }
+  B.innerHTML = `<div class="rtick sm">${ICO2.check}</div>
+    <div class="p-amt" style="text-align:center"><span class="rs">₹</span>${pNum(e.amt)}</div>
+    <div class="ent-meta"><b>${pEsc(e.label)}</b><span>${pEsc(e.vpa)}</span><span>${dStr(e.t)}, ${tStr(e.t)}</span>${e.note ? `<span>${pEsc(e.note)}</span>` : ""}</div>
+    <div class="row"><span class="lbl">Payment screenshot</span></div>
+    ${proofBlock(e.proof)}
+    <div class="duo"><button type="button" class="big-btn" data-act="logback">Back</button><button type="button" class="big-btn" data-act="delent" style="color:var(--bad)">${PV.entArmed ? "Tap to confirm" : "Delete"}</button></div>`;
+}
+
+function renderDay(B){
+  const k = PV.day || dKey(Date.now()), tk = dKey(Date.now()), yk = dKey(Date.now()-864e5);
+  const dayL = PLOG.filter(e=>dKey(e.t)===k).sort((a,b)=>a.t-b.t);
+  const ids = [...new Set(dayL.map(e=>e.acct))];
+  B.innerHTML = `<div class="pchips"><button type="button" class="pchip${k===tk?" calc":""}" data-dayk="${tk}">Today</button><button type="button" class="pchip${k===yk?" calc":""}" data-dayk="${yk}">Yesterday</button>
+      <input type="date" id="dDate" class="pchip" value="${k}" max="${tk}" aria-label="Pick a day"></div>
+    <div class="ltot"><small>${dStr(keyToT(k))}</small><b>${pMoney(sumOf(dayL))}</b><span>${dayL.length} payment${dayL.length===1?"":"s"} on ${ids.length} QR${ids.length===1?"":"s"}</span></div>
+    ${ids.length ? ids.map(id=>{
+      const L = dayL.filter(e=>e.acct===id), a = acctOf(id) || L[0];
+      return `<div class="dcard" style="--k:${pEsc(a.color)}">
+        <div class="row"><span class="dname"><i></i><b>${pEsc(a.label)}</b></span><b class="dtot">${pMoney(sumOf(L))}</b></div>
+        <small class="dsub">${pEsc(a.vpa)} · ${L.length} payment${L.length===1?"":"s"}</small>
+        <div class="dlist">${L.map(e=>`<div><span>${tStr(e.t)}</span><span class="dn">${pEsc(e.note||"")}</span>${e.proof ? `<i title="Screenshot">${ICO2.pic}</i>` : ""}<b>${pMoney(e.amt)}</b></div>`).join("")}</div>
+        <button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}${a.phone ? "Send PDF on WhatsApp" : "Send PDF"}</button>
+        ${a.phone ? "" : `<p class="phint" style="margin:0">Add the holder's WhatsApp number in Edit QR to send it straight to them.</p>`}
+      </div>`; }).join("") : `<div class="empty" style="text-align:center;padding:18px 6px;opacity:.7">No payments marked received on this day.</div>`}`;
+}
+
+function sendDay(id){
+  const k = PV.day || dKey(Date.now());
+  const L = PLOG.filter(e=>dKey(e.t)===k && e.acct===id).sort((a,b)=>a.t-b.t);
+  if(!L.length) return;
+  const a = acctOf(id) || L[0], tot = sumOf(L), date = dStr(keyToT(k));
+  const holder = a.name && a.name!==a.label ? `${a.label} — ${a.name}` : a.label;
+  const text = `Payments received on ${a.label} (${a.vpa}), ${date}: ${L.length} payment${L.length===1?"":"s"}, total ${pMoney(tot)}.`;
+  const data = { holder, vpa:a.vpa, date, count:String(L.length), total:pMoney(tot), phone:a.phone||"",
+    generated:`Made ${new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})} · NRRL Calc`,
+    file:`Payments-${a.label}-${k}.pdf`, text,
+    rows:L.map(e=>({ time:tStr(e.t), amt:pMoney(e.amt), note:e.note||"", proof:e.proof||"" })) };
+  if(window.NRRL && NRRL.sharePdf){ try{ NRRL.sharePdf(JSON.stringify(data)); buzz(); toast("Making the PDF…"); }catch(e){ toast("Couldn't make the PDF"); } return; }
+  copyText(text, "PDF works in the app · summary copied");
+}
+
+function exportCSV(){
+  const Y = PV.logYear || new Date().getFullYear();
+  const q = v => `"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const rows = PLOG.filter(e=>new Date(e.t).getFullYear()===Y).sort((a,b)=>a.t-b.t)
+    .map(e=>[dKey(e.t), tStr(e.t), e.amt.toFixed(2), e.label, e.vpa, e.note||"", e.proof ? "Yes" : "No"].map(q).join(","));
+  const csv = "\uFEFF" + ["Date","Time","Amount (Rs)","QR","UPI ID","Note","Screenshot"].map(q).join(",") + "\n" + rows.join("\n") + "\n";
+  const name = `NRRL-payments-${Y}.csv`;
+  if(window.NRRL && NRRL.shareFile){ try{ NRRL.shareFile(name, csv, "text/csv"); return; }catch(e){} }
+  const u = URL.createObjectURL(new Blob([csv],{type:"text/csv"})), l = document.createElement("a"); l.href = u; l.download = name; l.click(); setTimeout(()=>URL.revokeObjectURL(u), 2000);
+}
+
+function viewProof(id){
+  const d = document.createElement("div"); d.className = "pay-present"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","Payment screenshot");
+  d.innerHTML = `<img class="pview" src="${proofUrl(id)}" alt="Payment screenshot"><button class="txt-btn" type="button">Done</button>`;
+  document.body.appendChild(d); d.querySelector("button").onclick = closePresent;
+}
+
+/* clicks for the record views */
+$("payBody").addEventListener("click", e=>{
+  const v = e.target.closest("[data-view]"); if(v){ viewProof(v.dataset.view); return; }
+  const ra = e.target.closest("[data-racct]"); if(ra){ PV.r.amt = ($("rAmt")||{}).value || PV.r.amt; PV.r.note = ($("rNote")||{}).value || ""; PV.r.acct = ra.dataset.racct; buzz(); renderPay(); return; }
+  const yr = e.target.closest("[data-year]"); if(yr){ PV.logYear = +yr.dataset.year; PV.logAcct = ""; renderPay(); return; }
+  const la = e.target.closest("[data-lacct]"); if(la){ PV.logAcct = la.dataset.lacct; renderPay(); return; }
+  const en = e.target.closest("[data-ent]"); if(en){ PV.ent = en.dataset.ent; PV.entArmed = false; PV.view = "entry"; renderPay(); return; }
+  const dk = e.target.closest("[data-dayk]"); if(dk){ PV.day = dk.dataset.dayk; renderPay(); return; }
+  const ds = e.target.closest("[data-dsend]"); if(ds){ sendDay(ds.dataset.dsend); return; }
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const act = b.dataset.act;
+  if(act==="recv") return openRecv();
+  if(act==="day"){ PV.day = PV.day || dKey(Date.now()); PV.view = "day"; return renderPay(); }
+  if(act==="csv") return exportCSV();
+  if(act==="logback"){ PV.view = "log"; return renderPay(); }
+  if(act==="cancelrecv"){ dropRecv(); PV.view = "qr"; return renderPay(); }
+  if(act==="proofcam" || act==="proofgal"){
+    const src = act==="proofcam" ? "camera" : "gallery";
+    if(PV.view==="recv"){ const a = acctOf(PV.r.acct); return askProof(src, "r", PV.r.amt, a ? a.label : ""); }
+    if(PV.view==="entry"){ const en2 = PLOG.find(x=>x.id===PV.ent); if(en2) askProof(src, en2.id, en2.amt, en2.label); return; }
+  }
+  if(act==="rmproof"){
+    if(PV.view==="recv"){ dropRecvProof(); return renderPay(); }
+    if(PV.view==="entry"){ const en2 = PLOG.find(x=>x.id===PV.ent); if(en2 && en2.proof){ try{ NRRL.deleteProof(en2.proof); }catch(_){} en2.proof = ""; logSave(); } return renderPay(); }
+  }
+  if(act==="saverecv"){
+    const r = PV.r, n = pParse(($("rAmt")||{}).value || r.amt), a = acctOf(r.acct); if(!n || !a) return;
+    const t = Date.now();
+    PLOG.push({ id:"r"+t, t, amt:n, acct:a.id, label:a.label, vpa:a.vpa, name:a.name, color:a.color, note:(($("rNote")||{}).value||"").trim(), proof:r.proof||"" });
+    logSave(); PV.r = null;
+    const today = PLOG.filter(x=>dKey(x.t)===dKey(t) && x.acct===a.id);
+    toast(`✓ ${pMoney(n)} in ${a.label} · today ${pMoney(sumOf(today))}`); buzz();
+    PV.amt = ""; PV.note = ""; PV.view = "req"; closePay(); return;
+  }
+  if(act==="delent"){
+    if(!PV.entArmed){ PV.entArmed = true; b.textContent = "Tap to confirm"; return; }
+    const i = PLOG.findIndex(x=>x.id===PV.ent);
+    if(i>=0){ if(PLOG[i].proof){ try{ NRRL.deleteProof(PLOG[i].proof); }catch(_){} } PLOG.splice(i,1); logSave(); toast("Payment deleted"); }
+    PV.view = "log"; renderPay();
+  }
+});
+function dropRecvProof(){ if(PV.r && PV.r.proof){ try{ NRRL.deleteProof(PV.r.proof); }catch(e){} PV.r.proof = ""; } }
+$("payBody").addEventListener("input", e=>{
+  if(e.target.id==="rAmt"){
+    let v = e.target.value.replace(/[^\d.]/g,""); const i = v.indexOf(".");
+    if(i>=0) v = v.slice(0,i+1) + v.slice(i+1).replace(/\./g,"").slice(0,2);
+    if(v!==e.target.value) e.target.value = v;
+    PV.r.amt = v; const n = pParse(v), b = $("payBody").querySelector('[data-act="saverecv"]');
+    if(b){ b.disabled = !n; b.innerHTML = ICO2.check + (n ? "Save "+pMoney(n)+" received" : "Enter amount"); }
+  }
+  if(e.target.id==="rNote" && PV.r) PV.r.note = e.target.value;
+});
+$("payBody").addEventListener("change", e=>{ if(e.target.id==="dDate" && e.target.value){ PV.day = e.target.value; renderPay(); } });
+/* keep the field you're typing in above the keyboard */
+$("payBody").addEventListener("focusin", e=>{
+  if(!/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const el = e.target; setTimeout(()=>{ try{ el.scrollIntoView({block:"center", behavior:"smooth"}); }catch(_){} }, 350);
+});
+$("payLog").addEventListener("click", ()=>openLog());
 
 render();
 /* re-fit once the bundled fonts are in, and when the screen size changes */
