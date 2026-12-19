@@ -400,6 +400,19 @@ public class MainActivity extends Activity {
         c.drawText(d.optString("total"), M + 170, y + 34, t);
         t.setFakeBoldText(false);
         y += 64;
+        if (d.has("target")) {   // QR with an amount to collect: target, received so far, pending
+            android.graphics.Paint box = new android.graphics.Paint(); box.setColor(0xFFFFF6E5);
+            c.drawRect(M, y - 6, W - M, y + 46, box);
+            t.setTextSize(9.5f); t.setColor(0xFF6B6559); t.setLetterSpacing(0.1f);
+            c.drawText("AMOUNT TO COLLECT", M + 12, y + 10, t); c.drawText("RECEIVED SO FAR", M + 190, y + 10, t); c.drawText("PENDING", M + 365, y + 10, t);
+            t.setLetterSpacing(0); t.setTextSize(16); t.setFakeBoldText(true); t.setColor(0xFF15130F);
+            c.drawText(d.optString("target"), M + 12, y + 34, t);
+            c.drawText(d.optString("paidAll"), M + 190, y + 34, t);
+            t.setColor(0xFFC0392B);
+            c.drawText(d.optString("pending"), M + 365, y + 34, t);
+            t.setFakeBoldText(false);
+            y += 72;
+        }
         // table
         float[] col = {M, M + 34, M + 110, M + 210};
         int amtRight = W - M;

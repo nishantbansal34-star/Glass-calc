@@ -524,6 +524,15 @@ html.neon .pform .acts3 .solid{background:linear-gradient(140deg,#A6F4FF,#5BE7FF
 .proof{display:flex;flex-direction:column;gap:8px;align-items:center}
 .proof img{max-width:100%;max-height:260px;border-radius:14px;border:1px solid var(--edge-soft);object-fit:contain;background:#111}
 .pacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+.tgt{display:flex;flex-direction:column;gap:7px;padding:11px 13px;border-radius:14px;border:1px solid rgba(255,190,90,.35);background:rgba(255,190,90,.07)}
+.tgt b{color:#FFC86B;font-size:15px}.tgt .tg-of{font-size:12.5px;color:var(--p-mut)}
+.tgt.done{border-color:rgba(79,209,165,.4);background:rgba(79,209,165,.08)}.tgt.done b{color:#7BE3B5}
+.tbar,.vbar{display:block;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.tbar i,.vbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#FFC86B,#4FD1A5)}
+.tg-acts small{font-size:11.5px;color:var(--p-mut)}.tg-acts span{display:flex;gap:6px}.tg-acts .txt-btn{font-size:12px;padding:5px 9px;white-space:nowrap}.tg-acts small{flex:1;min-width:0}
+.vcard{padding-bottom:10px}.vcard .vbar{height:4px;margin-top:5px;background:rgba(0,0,0,.3)}
+.vcard em{font-style:normal;color:#FFD28A;font-weight:600}.vcard em.ok{color:#8BEBC2}
 .ltoday{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(79,209,165,.08);border:1px solid rgba(79,209,165,.3)}
 .ltoday span{font-size:13px;color:#8BEBC2;font-weight:600}.ltoday b{font-family:"Sora",sans-serif;font-weight:400;font-size:22px;margin-left:auto}.ltoday small{font-size:12px;color:var(--p-mut)}
 .ltot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
@@ -1752,11 +1761,25 @@ const ICO = {
   full:'<svg viewBox="0 0 18 18"><path d="M2.5 6.5v-4h4M15.5 6.5v-4h-4M2.5 11.5v4h4M15.5 11.5v4h-4"/></svg>',
   tick:'<svg viewBox="0 0 10 10"><path d="M2 5.2 4.2 7.4 8 3"/></svg>'
 };
+/* target: an amount to collect on a QR, filled by the payments marked received on it since it was set */
+function tgt(a){
+  if(!a || !(a.target>0)) return null;
+  let paid = 0; try{ paid = sumOf(PLOG.filter(e=>e.acct===a.id && e.t>=(a.targetSince||0))); }catch(e){}
+  const pending = Math.round((a.target-paid)*100)/100;
+  return { target:a.target, paid, pending, pct:Math.max(0,Math.min(100, paid/a.target*100)) };
+}
+const tgtLine = T => T.pending>0 ? `${pMoney(T.pending)} pending` : T.pending<0 ? `Done · ${pMoney(-T.pending)} extra` : "Fully received";
+function tgtCard(a, acts){
+  const T = tgt(a); if(!T) return "";
+  return `<div class="tgt${T.pending<=0?" done":""}"><div class="row"><span><b>${tgtLine(T)}</b></span><span class="tg-of">${pMoney(T.paid)} of ${pMoney(T.target)}</span></div>
+    <div class="tbar"><i style="width:${T.pct.toFixed(1)}%"></i></div>
+    ${acts ? `<div class="row tg-acts"><small>Since ${new Date(a.targetSince||0).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</small><span><button type="button" class="txt-btn" data-act="tgtreset">Start over</button><button type="button" class="txt-btn" data-act="tgtclear">Remove</button></span></div>` : ""}</div>`;
+}
 function cardsHTML(attr, sel, add){
   attr = attr || "acct"; if(sel===undefined) sel = PS.active; if(add===undefined) add = true;
   return `<div class="pcards" id="pCards">${PS.accounts.map(a=>`<button type="button" class="vcard" style="--k:${pEsc(a.color)}" data-${attr}="${pEsc(a.id)}" aria-pressed="${a.id===sel}">
     <span class="top"><span class="chipdot"></span><span class="tick">${ICO.tick}</span></span>
-    <span><b>${pEsc(a.label)}</b><small>${pEsc(a.vpa)}</small></span></button>`).join("")}
+    <span><b>${pEsc(a.label)}</b><small>${(()=>{ const T = tgt(a); return T ? `<em class="${T.pending<=0?"ok":""}">${tgtLine(T)}</em>` : pEsc(a.vpa); })()}</small></span>${(()=>{ const T = tgt(a); return T ? `<span class="vbar"><i style="width:${T.pct.toFixed(1)}%"></i></span>` : ""; })()}</button>`).join("")}
     ${add ? '<button type="button" class="vcard add" data-act="add"><span>+</span>Add QR</button>' : ""}</div>`;
 }
 function scrollActiveCard(){
@@ -1777,11 +1800,13 @@ function renderPay(dir, reveal){
   if(PV.view==="day") return renderDay(B);
 
   if(PV.view==="req"){
-    const n = pParse(PV.amt), ca = PV.calcAmt;
+    const n = pParse(PV.amt), ca = PV.calcAmt, T = tgt(a);
     const chips = [ ca ? `<button type="button" class="pchip calc" data-v="${ca}">Calc ${pMoney(ca)}</button>` : "",
+      T && T.pending>0 && T.pending<=PAY_MAX ? `<button type="button" class="pchip calc" data-v="${T.pending}">Pending ${pMoney(T.pending)}</button>` : "",
       ...[100,200,500,1000,2000,5000].map(v=>`<button type="button" class="pchip" data-v="${v}">${pMoney(v)}</button>`) ].join("");
     B.innerHTML = `<div class="row"><span class="lbl">Collect into</span>${a ? '<button type="button" class="txt-btn" data-act="editqr">Edit QR</button>' : ""}</div>${cardsHTML()}
       ${pSample(a) ? warnHTML("<b>Sample UPI ID.</b> Tap <b>Edit QR</b> and enter your real UPI ID before collecting.") : ""}
+      ${tgtCard(a, true)}
       <div class="pamt"><span class="rs">₹</span><input id="pAmt" inputmode="decimal" enterkeyhint="go" autocomplete="off" placeholder="0" value="${pEsc(PV.amt)}" aria-label="Amount"></div>
       <div class="pchips" id="pChips">${chips}</div>
       <button type="button" class="pnote${PV.note?" has":""}" data-act="note">${PV.note ? pEsc(PV.note) : "+ Add note"}</button>
@@ -1799,6 +1824,7 @@ function renderPay(dir, reveal){
         <div class="row"><span class="mini"><i></i><span>${pEsc(a.label)}</span></span><span class="upi-tag">UPI</span></div>
         <div class="p-amt"><span class="rs">₹</span>${ip}${dp?`<span style="font-size:.55em">.${dp}</span>`:""}</div>
         <div class="p-to">to <b>${pEsc(a.name)}</b></div>
+        ${tgtCard(a, false)}
         ${PV.note ? `<div class="p-note">${pEsc(PV.note)}</div>` : ""}
         <div class="qtile${reveal||dir?" reveal":""}"><div class="qbox" id="pQr"></div></div>
         <div class="p-vpa">${pEsc(a.vpa)}</div>
@@ -1831,6 +1857,7 @@ function renderPay(dir, reveal){
       <label>Name this QR<input id="fLabel" placeholder="Shop counter, Wholesale, Personal…" value="${pEsc(acct.label)}"></label>
       <label>UPI ID<input id="fVpa" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="yourname@okhdfcbank" value="${sample?"":pEsc(acct.vpa)}"></label>
       <label>Name customers see<input id="fName" placeholder="Business or account holder name" value="${sample?"":pEsc(acct.name)}"></label>
+      <label>Amount to collect on this QR (optional)<input id="fTarget" inputmode="decimal" autocomplete="off" placeholder="e.g. 10000" value="${acct.target>0 ? acct.target : ""}"></label>
       <label>Holder's WhatsApp number (optional, for day summaries)<input id="fPhone" inputmode="tel" autocomplete="off" placeholder="98XXXXXXXX" value="${pEsc(String(acct.phone||"").replace(/^91(?=\d{10}$)/,""))}"></label>
       <label>Card finish<div class="swatches">${PALETTE.map(([nm,c])=>`<button type="button" data-c="${c}" aria-label="${nm}" aria-pressed="${c.toLowerCase()===String(E.color).toLowerCase()}" style="background:linear-gradient(118deg,transparent 35%,rgba(255,255,255,.3) 50%,transparent 62%),linear-gradient(140deg,${c},color-mix(in srgb,${c} 35%,#000))"></button>`).join("")}</div></label>
       <p class="tip">Find your UPI ID in your bank or UPI app under Profile. It looks like name@bank. After saving, pay ₹1 to it from another phone to check it reaches the right account.</p>
@@ -1882,7 +1909,11 @@ $("payBody").addEventListener("submit", e=>{
     let ph = $("fPhone").value.replace(/\D/g,"");
     if(ph.length===10) ph = "91"+ph; else if(ph.length===11 && ph[0]==="0") ph = "91"+ph.slice(1);
     if(ph && !/^\d{12,13}$/.test(ph)) return err.textContent = "WhatsApp number should be 10 digits, like 98XXXXXXXX.";
-    const rec = { id:E.acct.id, label, vpa, name, color:E.color, phone:ph }, i = PS.accounts.findIndex(a=>a.id===rec.id);
+    const tv = $("fTarget").value.replace(/[,\s₹]/g,""), target = tv ? parseFloat(tv) : 0;
+    if(tv && !(target>0)) return err.textContent = "Amount to collect should be a number, like 10000.";
+    const old = PS.accounts.find(a=>a.id===E.acct.id);
+    const since = target>0 ? (old && old.target===target && old.targetSince ? old.targetSince : Date.now()) : 0;
+    const rec = { id:E.acct.id, label, vpa, name, color:E.color, phone:ph, target: target>0 ? Math.round(target*100)/100 : 0, targetSince:since }, i = PS.accounts.findIndex(a=>a.id===rec.id);
     if(i>=0) PS.accounts[i] = rec; else PS.accounts.push(rec);
     PS.active = rec.id; paySave(); toast("QR saved"); buzz();
     PV.view = PV.back==="qr" && pParse(PV.amt) ? "qr" : "req"; PV.edit = null; renderPay(0, true);
@@ -1899,6 +1930,13 @@ $("payBody").addEventListener("click", e=>{
   const act = b.dataset.act;
   if(act==="add") return editQR(null);
   if(act==="editqr") return editQR(pActive());
+  if(act==="tgtreset" || act==="tgtclear"){
+    const a = pActive(); if(!a) return;
+    if(!PV.tgArmed || PV.tgArmed!==act){ PV.tgArmed = act; b.textContent = "Tap to confirm"; return; }
+    PV.tgArmed = null;
+    if(act==="tgtreset"){ a.targetSince = Date.now(); toast("Counting from now"); } else { a.target = 0; a.targetSince = 0; toast("Target removed"); }
+    paySave(); renderPay(); return;
+  }
   if(act==="note"){ PV.back = "req"; PV.view = "note"; return renderPay(); }
   if(act==="noteclear"){ PV.note = ""; PV.view = PV.back || "req"; return renderPay(); }
   if(act==="show"){ if(pParse(PV.amt)){ PV.view = "qr"; buzz(); renderPay(0, true); } return; }
@@ -2139,6 +2177,7 @@ function renderDay(B){
       return `<div class="dcard" style="--k:${pEsc(a.color)}">
         <div class="row"><span class="dname"><i></i><b>${pEsc(a.label)}</b></span><b class="dtot">${pMoney(sumOf(L))}</b></div>
         <small class="dsub">${pEsc(a.vpa)} · ${L.length} payment${L.length===1?"":"s"}</small>
+        ${acctOf(id) ? tgtCard(acctOf(id), false) : ""}
         <div class="dlist">${L.map(e=>`<div><span>${tStr(e.t)}</span><span class="dn">${pEsc(e.note||"")}</span>${e.proof ? `<i title="Screenshot">${ICO2.pic}</i>` : ""}<b>${pMoney(e.amt)}</b></div>`).join("")}</div>
         ${a.phone ? `<div class="duo"><button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}Share PDF</button><button type="button" class="big-btn" data-dsend="${pEsc(id)}" data-wa="1">WA Business</button></div>`
           : `<button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}Share PDF</button>`}
@@ -2157,6 +2196,9 @@ function sendDay(id, direct){
     generated:`Made ${new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})} · NRRL Calc`,
     file:`Payments-${a.label}-${k}.pdf`, text,
     rows:L.map(e=>({ time:tStr(e.t), amt:pMoney(e.amt), note:e.note||"", proof:e.proof||"" })) };
+  const T = tgt(acctOf(id));
+  if(T){ data.target = pMoney(T.target); data.paidAll = pMoney(T.paid); data.pending = T.pending>0 ? pMoney(T.pending) : T.pending<0 ? "Done (+"+pMoney(-T.pending)+")" : "Nil";
+    data.text += ` Target ${pMoney(T.target)}: received ${pMoney(T.paid)}, ${T.pending>0 ? pMoney(T.pending)+" pending" : "fully received"}.`; }
   if(window.NRRL && NRRL.sharePdf){ try{ NRRL.sharePdf(JSON.stringify(data)); buzz(); toast("Making the PDF…"); }catch(e){ toast("Couldn't make the PDF"); } return; }
   copyText(text, "PDF works in the app · summary copied");
 }
@@ -2209,7 +2251,8 @@ $("payBody").addEventListener("click", e=>{
     PLOG.push({ id:"r"+t, t, amt:n, acct:a.id, label:a.label, vpa:a.vpa, name:a.name, color:a.color, note:(($("rNote")||{}).value||"").trim(), proof:r.proof||"" });
     logSave(); PV.r = null;
     const today = PLOG.filter(x=>dKey(x.t)===dKey(t) && x.acct===a.id);
-    toast(`✓ ${pMoney(n)} in ${a.label} · today ${pMoney(sumOf(today))}`); buzz();
+    const T = tgt(a);
+    toast(T ? `✓ ${pMoney(n)} in ${a.label} · ${tgtLine(T)}` : `✓ ${pMoney(n)} in ${a.label} · today ${pMoney(sumOf(today))}`); buzz();
     PV.amt = ""; PV.note = ""; PV.view = "req"; closePay(); return;
   }
   if(act==="delent"){
