@@ -2140,9 +2140,9 @@ function renderDay(B){
         <div class="row"><span class="dname"><i></i><b>${pEsc(a.label)}</b></span><b class="dtot">${pMoney(sumOf(L))}</b></div>
         <small class="dsub">${pEsc(a.vpa)} · ${L.length} payment${L.length===1?"":"s"}</small>
         <div class="dlist">${L.map(e=>`<div><span>${tStr(e.t)}</span><span class="dn">${pEsc(e.note||"")}</span>${e.proof ? `<i title="Screenshot">${ICO2.pic}</i>` : ""}<b>${pMoney(e.amt)}</b></div>`).join("")}</div>
-        ${a.phone ? `<div class="duo"><button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}Share PDF</button><button type="button" class="big-btn" data-dsend="${pEsc(id)}" data-wa="1">WhatsApp</button></div>`
+        ${a.phone ? `<div class="duo"><button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}Share PDF</button><button type="button" class="big-btn" data-dsend="${pEsc(id)}" data-wa="1">WA Business</button></div>`
           : `<button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}Share PDF</button>`}
-        <p class="phint" style="margin:0">${a.phone ? "Share PDF works with any app: WhatsApp, Telegram, Gmail, Drive, SMS…" : "Share PDF works with any app. Add the holder's WhatsApp number in Edit QR for a one-tap WhatsApp button."}</p>
+        <p class="phint" style="margin:0">${a.phone ? "Share PDF works with any app: WhatsApp, Telegram, Gmail, Drive, SMS…" : "Share PDF works with any app. Add the holder's WhatsApp number in Edit QR for a one-tap WhatsApp Business button."}</p>
       </div>`; }).join("") : `<div class="empty" style="text-align:center;padding:18px 6px;opacity:.7">No payments marked received on this day.</div>`}`;
 }
 

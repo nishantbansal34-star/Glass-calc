@@ -352,7 +352,7 @@ public class MainActivity extends Activity {
         i.setClipData(ClipData.newRawUri(f.getName(), uri));
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         if (phone != null && phone.matches("\\d{10,13}")) {
-            for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+            for (String pkg : new String[]{"com.whatsapp.w4b", "com.whatsapp"}) {
                 try {
                     Intent w = new Intent(i);
                     w.setPackage(pkg);
