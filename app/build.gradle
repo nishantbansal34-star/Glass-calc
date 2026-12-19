@@ -73,7 +73,7 @@ android {
     // release signing per edition: NRRL keeps the fixed personal key (installs over old builds);
     // Play uses the private upload key when CI has it, otherwise the bundle is left unsigned
     productFlavors.nrrl.signingConfig signingConfigs.personal
-    productFlavors.play.signingConfig signingConfigs.findByName('upload')
+    if (signingConfigs.findByName('upload')) productFlavors.play.signingConfig signingConfigs.upload
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
