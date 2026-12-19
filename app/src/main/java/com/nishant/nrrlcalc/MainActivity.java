@@ -362,7 +362,7 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {}
             }
         }
-        try { startActivity(Intent.createChooser(i, "Send payment summary")); }
+        try { startActivity(Intent.createChooser(i, "Share payment summary")); }
         catch (Exception e) { Toast.makeText(this, "Couldn't share the file", Toast.LENGTH_SHORT).show(); }
     }
 

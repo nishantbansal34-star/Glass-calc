@@ -2094,7 +2094,7 @@ function renderLog(B){
       ${e.proof ? `<img src="${proofUrl(e.proof)}" alt="">` : `<span class="nop">${ICO2.cam}</span>`}</button>`;
   });
   B.innerHTML = `<div class="ltoday"><span>Today</span><b>${pMoney(sumOf(today))}</b><small>${today.length} payment${today.length===1?"":"s"}</small></div>
-    <button type="button" class="big-btn gold" data-act="day">${ICO2.pdf}Day summary · send PDF</button>
+    <button type="button" class="big-btn gold" data-act="day">${ICO2.pdf}Day summary · share PDF</button>
     ${years.length>1 ? `<div class="pchips">${years.map(y=>`<button type="button" class="pchip${y===Y?" calc":""}" data-year="${y}">${y}</button>`).join("")}</div>` : ""}
     <div class="ltot"><small>Received in ${Y}</small><b>${pMoney(sumOf(inY))}</b><span>${inY.length} payment${inY.length===1?"":"s"}</span></div>
     ${Object.keys(by).length ? `<div class="laccts"><button type="button" class="lacct" data-lacct="" aria-pressed="${!PV.logAcct}"><i style="background:var(--gold)"></i><span>All QRs</span><b>${pMoney(sumOf(inY))}</b></button>
@@ -2126,19 +2126,20 @@ function renderDay(B){
         <div class="row"><span class="dname"><i></i><b>${pEsc(a.label)}</b></span><b class="dtot">${pMoney(sumOf(L))}</b></div>
         <small class="dsub">${pEsc(a.vpa)} · ${L.length} payment${L.length===1?"":"s"}</small>
         <div class="dlist">${L.map(e=>`<div><span>${tStr(e.t)}</span><span class="dn">${pEsc(e.note||"")}</span>${e.proof ? `<i title="Screenshot">${ICO2.pic}</i>` : ""}<b>${pMoney(e.amt)}</b></div>`).join("")}</div>
-        <button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}${a.phone ? "Send PDF on WhatsApp" : "Send PDF"}</button>
-        ${a.phone ? "" : `<p class="phint" style="margin:0">Add the holder's WhatsApp number in Edit QR to send it straight to them.</p>`}
+        ${a.phone ? `<div class="duo"><button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}Share PDF</button><button type="button" class="big-btn" data-dsend="${pEsc(id)}" data-wa="1">WhatsApp</button></div>`
+          : `<button type="button" class="big-btn gold" data-dsend="${pEsc(id)}">${ICO2.pdf}Share PDF</button>`}
+        <p class="phint" style="margin:0">${a.phone ? "Share PDF works with any app: WhatsApp, Telegram, Gmail, Drive, SMS…" : "Share PDF works with any app. Add the holder's WhatsApp number in Edit QR for a one-tap WhatsApp button."}</p>
       </div>`; }).join("") : `<div class="empty" style="text-align:center;padding:18px 6px;opacity:.7">No payments marked received on this day.</div>`}`;
 }
 
-function sendDay(id){
+function sendDay(id, direct){
   const k = PV.day || dKey(Date.now());
   const L = PLOG.filter(e=>dKey(e.t)===k && e.acct===id).sort((a,b)=>a.t-b.t);
   if(!L.length) return;
   const a = acctOf(id) || L[0], tot = sumOf(L), date = dStr(keyToT(k));
   const holder = a.name && a.name!==a.label ? `${a.label} — ${a.name}` : a.label;
   const text = `Payments received on ${a.label} (${a.vpa}), ${date}: ${L.length} payment${L.length===1?"":"s"}, total ${pMoney(tot)}.`;
-  const data = { holder, vpa:a.vpa, date, count:String(L.length), total:pMoney(tot), phone:a.phone||"",
+  const data = { holder, vpa:a.vpa, date, count:String(L.length), total:pMoney(tot), phone:direct ? (a.phone||"") : "",
     generated:`Made ${new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})} · NRRL Calc`,
     file:`Payments-${a.label}-${k}.pdf`, text,
     rows:L.map(e=>({ time:tStr(e.t), amt:pMoney(e.amt), note:e.note||"", proof:e.proof||"" })) };
@@ -2171,7 +2172,7 @@ $("payBody").addEventListener("click", e=>{
   const la = e.target.closest("[data-lacct]"); if(la){ PV.logAcct = la.dataset.lacct; renderPay(); return; }
   const en = e.target.closest("[data-ent]"); if(en){ PV.ent = en.dataset.ent; PV.entArmed = false; PV.view = "entry"; renderPay(); return; }
   const dk = e.target.closest("[data-dayk]"); if(dk){ PV.day = dk.dataset.dayk; renderPay(); return; }
-  const ds = e.target.closest("[data-dsend]"); if(ds){ sendDay(ds.dataset.dsend); return; }
+  const ds = e.target.closest("[data-dsend]"); if(ds){ sendDay(ds.dataset.dsend, !!ds.dataset.wa); return; }
   const b = e.target.closest("[data-act]"); if(!b) return;
   const act = b.dataset.act;
   if(act==="recv") return openRecv();
