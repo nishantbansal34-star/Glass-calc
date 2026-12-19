@@ -2,8 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
-// -Pplay builds the Google Play bundle, signed with the private upload key from CI secrets.
-def play = project.hasProperty('play')
+// Two editions:
+//   nrrl: Nishant's own NRRL Calc (com.nishant.nrrlcalc), everything unlocked, sideloaded APK
+//   play: "Glass Calc" for Google Play (com.nishant.glasscalc), free + Pro subscription,
+//         signed with the private upload key from CI secrets
 
 android {
     namespace 'com.nishant.nrrlcalc'
@@ -16,6 +18,22 @@ android {
         versionCode (System.getenv("GITHUB_RUN_NUMBER") ? System.getenv("GITHUB_RUN_NUMBER").toInteger() : 1)
         versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    flavorDimensions 'edition'
+    productFlavors {
+        nrrl {
+            dimension 'edition'
+            applicationId 'com.nishant.nrrlcalc'
+            resValue 'string', 'app_name', 'NRRL Calc'
+            resValue 'string', 'edition', 'nrrl'
+        }
+        play {
+            dimension 'edition'
+            applicationId 'com.nishant.glasscalc'
+            resValue 'string', 'app_name', 'Glass Calc'
+            resValue 'string', 'edition', 'play'
+        }
     }
 
     signingConfigs {
@@ -43,7 +61,6 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig play ? (signingConfigs.findByName('upload') ?: null) : signingConfigs.personal
             // real phones only (the on-phone receipt reader ships a native library per chip type);
             // debug keeps every chip type so the receipt-reading test can run on an emulator
             ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
@@ -52,6 +69,11 @@ android {
             signingConfig signingConfigs.personal
         }
     }
+
+    // release signing per edition: NRRL keeps the fixed personal key (installs over old builds);
+    // Play uses the private upload key when CI has it, otherwise the bundle is left unsigned
+    productFlavors.nrrl.signingConfig signingConfigs.personal
+    productFlavors.play.signingConfig signingConfigs.findByName('upload')
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -74,6 +96,8 @@ dependencies {
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     // ML Kit pulls an older Kotlin; line everything up on one version
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    // Google Play subscription (Pro), Play edition only
+    playImplementation 'com.android.billingclient:billing:9.2.1'
 
     // receipt-reading test on an emulator (.github/workflows/ocr-test.yml)
     androidTestImplementation 'androidx.test:runner:1.6.2'

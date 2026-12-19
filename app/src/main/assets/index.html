@@ -533,6 +533,32 @@ html.neon .pform .acts3 .solid{background:linear-gradient(140deg,#A6F4FF,#5BE7FF
 .tg-acts small{font-size:11.5px;color:var(--p-mut)}.tg-acts span{display:flex;gap:6px}.tg-acts .txt-btn{font-size:12px;padding:5px 9px;white-space:nowrap}.tg-acts small{flex:1;min-width:0}
 .vcard{padding-bottom:10px}.vcard .vbar{height:4px;margin-top:5px;background:rgba(0,0,0,.3)}
 .vcard em{font-style:normal;color:#FFD28A;font-weight:600}.vcard em.ok{color:#8BEBC2}
+
+/* ===== Pro paywall + settings (Play edition) ===== */
+#proScrim .sheet{max-height:92%}
+.pro-why{text-align:center;font-size:14px;font-weight:600;color:var(--gold)}
+.pro-feats{display:flex;flex-direction:column;gap:9px}
+.pf{display:flex;gap:12px;align-items:flex-start}
+.pf i{width:34px;height:34px;flex:none;border-radius:11px;background:linear-gradient(140deg,var(--gold-a),var(--gold-b));-webkit-mask:var(--pi) center/20px no-repeat;mask:var(--pi) center/20px no-repeat;position:relative}
+.pf i{-webkit-mask:none;mask:none;display:grid;place-items:center}
+.pf i::after{content:"";width:20px;height:20px;background:var(--gold-ink);-webkit-mask:var(--pi) center/contain no-repeat;mask:var(--pi) center/contain no-repeat}
+.pf b{display:block;font-size:14.5px}.pf small{display:block;font-size:12.5px;color:var(--p-mut);line-height:1.35}
+.pi-scan{--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2M8 9h8M8 12h8M8 15h5'/%3E%3C/svg%3E")}
+.pi-pay{--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='4' y='4' width='6' height='6' rx='1.5'/%3E%3Crect x='14' y='4' width='6' height='6' rx='1.5'/%3E%3Crect x='4' y='14' width='6' height='6' rx='1.5'/%3E%3Cpath d='M14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5z'/%3E%3C/svg%3E")}
+.pi-recv{--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.pi-log{--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='5' y='4' width='14' height='16' rx='2.5'/%3E%3Cpath d='M9 9h6M9 12.5h6M9 16h4'/%3E%3C/svg%3E")}
+.pi-pdf{--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5zM14 3.5v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5'/%3E%3C/svg%3E")}
+.pi-tgt{--pi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Ccircle cx='12' cy='12' r='.8' fill='black'/%3E%3C/svg%3E")}
+.pro-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pplan{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--edge-soft);background:var(--glass);color:var(--ink)}
+.pplan[aria-pressed="true"]{border-color:var(--gold);background:rgba(var(--acc),.1);box-shadow:0 0 0 1px rgba(var(--acc),.35)}
+.pp-top{display:flex;gap:6px;align-items:center;width:100%;justify-content:space-between}.pp-top b{font-size:14px}
+.pp-top em{font-style:normal;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;background:#4FD1A5;color:#03150D}
+.pp-price{font-family:"Sora",sans-serif;font-size:24px}.pp-price small{font-size:13px;color:var(--p-mut)}
+.pplan>small{font-size:11.5px;color:#8BEBC2}
+.pro-status{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;border:1px solid var(--edge-soft);background:rgba(255,255,255,.04)}
+.pro-status.on{border-color:rgba(79,209,165,.45);background:rgba(79,209,165,.08)}.pro-status.on b{color:#8BEBC2}
+.pro-status span{font-size:12.5px;color:var(--p-mut)}
 .ltoday{display:flex;align-items:baseline;gap:10px;padding:12px 14px;border-radius:16px;background:rgba(79,209,165,.08);border:1px solid rgba(79,209,165,.3)}
 .ltoday span{font-size:13px;color:#8BEBC2;font-weight:600}.ltoday b{font-family:"Sora",sans-serif;font-weight:400;font-size:22px;margin-left:auto}.ltoday small{font-size:12px;color:var(--p-mut)}
 .ltot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0}
@@ -677,6 +703,15 @@ input.pchip{font:inherit;font-size:13px;color-scheme:dark}
       <div class="acts"><button class="txt-btn" id="payLog">Payments</button><button class="txt-btn" id="closePay">Close</button></div>
     </div>
     <div class="pay" id="payBody"></div>
+  </div>
+</div>
+<div class="scrim" id="proScrim" hidden>
+  <div class="sheet glass" role="dialog" aria-label="Glass Calc Pro">
+    <div class="sheet-head">
+      <h2 id="proTitle">Glass Calc Pro</h2>
+      <div class="acts"><button class="txt-btn" id="closePro">Close</button></div>
+    </div>
+    <div class="pay" id="proBody"></div>
   </div>
 </div>
 <button class="scan-ban" id="scanBan" type="button"></button>
@@ -1244,6 +1279,7 @@ function shutSheet(el){
   el._t = setTimeout(()=>{ el.hidden = true; el.classList.remove("leave"); }, 230);
 }
 document.addEventListener("keydown", e=>{
+  if(isOpen($("proScrim"))){ if(e.key==="Escape") closePro(); return; }
   if(isOpen($("payScrim")) || document.querySelector(".pay-present")){ if(e.key==="Escape") window.__payBack(); return; }
   if(isOpen($("scrim"))){ if(e.key==="Escape") closeHist(); return; }
   if(isOpen($("scanScrim"))){ if(e.key==="Escape") closeScan(); return; }
@@ -1284,6 +1320,7 @@ function renderHist(){
 }
 function closeHist(){ shutSheet($("scrim")); }
 window.__nrrlBack = function(){
+  if(isOpen($("proScrim"))){ closePro(); return true; }
   if(window.__payBack && window.__payBack()) return true;
   if(isOpen($("scanScrim"))){ closeScan(); return true; }
   if(isOpen($("scrim"))){ closeHist(); return true; }
@@ -1486,7 +1523,7 @@ document.addEventListener("keydown", e=>{
 function renderScan(){
   const b = $("scanBody");
   if(!inApp()){
-    b.innerHTML = `<p class="scan-lead">Receipt scanning works in the <b>NRRL Calc Android app</b>: it uses the phone's camera.</p>`;
+    b.innerHTML = `<p class="scan-lead">Receipt scanning works in the <b>${APP_NAME} Android app</b>: it uses the phone's camera.</p>`;
     return;
   }
   if(SC.view==="key"){
@@ -2038,7 +2075,7 @@ async function buildCard(c){
   x.fillStyle="#F2F0EB"; x.font=`500 34px ${F}`; x.fillText(fitT(x,a.vpa,cw-140),W/2,by+80);
   x.fillStyle="#8A8C96"; x.font=`400 30px ${F}`; x.fillText("Scan with GPay · PhonePe · Paytm · BHIM",W/2,by+134);
   x.fillStyle="#5E606B"; x.font=`400 26px ${F}`; x.fillText("Amount is filled in. Just approve with your UPI PIN.",W/2,by+180);
-  x.fillStyle="#6E6A60"; x.font=`500 24px ${F}`; ls("6px"); x.fillText("NRRL · ORBE PAY",W/2,H-34); ls("0px");
+  x.fillStyle="#6E6A60"; x.font=`500 24px ${F}`; ls("6px"); x.fillText(brandShort().toUpperCase()+(PLAY ? "" : " · ORBE PAY"),W/2,H-34); ls("0px");
   return cv;
 }
 const shareText = c => `Payment request: ${pMoney(c.n)} to ${c.a.name}${c.note?` for ${c.note}`:""}.\nScan the QR with any UPI app, or pay to UPI ID: ${c.a.vpa}`;
@@ -2103,7 +2140,7 @@ window.__payProof = function(m){
     if(e.proof){ try{ NRRL.deleteProof(e.proof); }catch(_){} }
     e.proof = m.id; logSave();
   }
-  toast(m.album ? "Screenshot saved · also in Gallery › NRRL Payments" : "Screenshot saved"); buzz();
+  toast(m.album ? "Screenshot saved · also in Gallery › "+ALBUM : "Screenshot saved"); buzz();
   if(isOpen($("payScrim"))) renderPay();
 };
 
@@ -2193,7 +2230,7 @@ function sendDay(id, direct){
   const holder = a.name && a.name!==a.label ? `${a.label} — ${a.name}` : a.label;
   const text = `Payments received on ${a.label} (${a.vpa}), ${date}: ${L.length} payment${L.length===1?"":"s"}, total ${pMoney(tot)}.`;
   const data = { holder, vpa:a.vpa, date, count:String(L.length), total:pMoney(tot), phone:direct ? (a.phone||"") : "",
-    generated:`Made ${new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})} · NRRL Calc`,
+    generated:`Made ${new Date().toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})} · ${APP_NAME}`, brand:brandShort().toUpperCase(),
     file:`Payments-${a.label}-${k}.pdf`, text,
     rows:L.map(e=>({ time:tStr(e.t), amt:pMoney(e.amt), note:e.note||"", proof:e.proof||"" })) };
   const T = tgt(acctOf(id));
@@ -2209,7 +2246,7 @@ function exportCSV(){
   const rows = PLOG.filter(e=>new Date(e.t).getFullYear()===Y).sort((a,b)=>a.t-b.t)
     .map(e=>[dKey(e.t), tStr(e.t), e.amt.toFixed(2), e.label, e.vpa, e.note||"", e.proof ? "Yes" : "No"].map(q).join(","));
   const csv = "\uFEFF" + ["Date","Time","Amount (Rs)","QR","UPI ID","Note","Screenshot"].map(q).join(",") + "\n" + rows.join("\n") + "\n";
-  const name = `NRRL-payments-${Y}.csv`;
+  const name = `${brandFile()}-payments-${Y}.csv`;
   if(window.NRRL && NRRL.shareFile){ try{ NRRL.shareFile(name, csv, "text/csv"); return; }catch(e){} }
   const u = URL.createObjectURL(new Blob([csv],{type:"text/csv"})), l = document.createElement("a"); l.href = u; l.download = name; l.click(); setTimeout(()=>URL.revokeObjectURL(u), 2000);
 }
@@ -2280,6 +2317,146 @@ $("payBody").addEventListener("focusin", e=>{
   const el = e.target; setTimeout(()=>{ try{ el.scrollIntoView({block:"center", behavior:"smooth"}); }catch(_){} }, 350);
 });
 $("payLog").addEventListener("click", ()=>openLog());
+
+/* ---------- Editions and Pro ----------
+   NRRL edition: NRRL branding, everything unlocked.
+   Play edition ("Glass Calc"): the user's shop name is the watermark; the calculator and tools are
+   free, and the bill scanner, UPI QR and payments record need the Pro subscription (Google Play). */
+const EDITION = (()=>{ try{ return (window.NRRL && NRRL.edition && NRRL.edition()) || "nrrl"; }catch(e){ return "nrrl"; } })();
+const PLAY = EDITION==="play";
+let PRO = { pro:!PLAY, locks:PLAY, plans:[], error:"" };
+try{ if(window.NRRL && NRRL.proState) PRO = JSON.parse(NRRL.proState()); }catch(e){}
+const isPro = () => !PRO.locks || !!PRO.pro;
+const APP_NAME = PLAY ? "Glass Calc" : "NRRL Calc";
+const shopName = () => { try{ return (localStorage.getItem("shop-name")||"").trim(); }catch(e){ return ""; } };
+function brandShort(){ return PLAY ? (shopName() || "Glass Calc") : "NRRL"; }          // share card, PDF header
+function brandFile(){ return (PLAY ? (shopName() || "GlassCalc") : "NRRL").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"") || "GlassCalc"; }
+const ALBUM = PLAY ? "Glass Calc Payments" : "NRRL Payments";
+
+/* shop name drawn as the watermark behind the numbers (same size as the NRRL logo image) */
+async function drawWatermark(){
+  if(!PLAY) return;
+  const name = (shopName() || "Glass Calc").toUpperCase();
+  try{ await Promise.race([document.fonts.load('600 120px "Sora"'), new Promise(r=>setTimeout(r,800))]); }catch(e){}
+  const c = document.createElement("canvas"); c.width = 750; c.height = 316; const x = c.getContext("2d");
+  let fs = 130; x.font = `600 ${fs}px "Sora",sans-serif`;
+  const fit = s => { x.font = `600 ${fs}px "Sora",sans-serif`; return x.measureText(s).width; };
+  let lines = [name];
+  if(fit(name) > 700 && name.includes(" ")){
+    const w = name.split(" "); let best = null;
+    for(let i=1;i<w.length;i++){ const a = w.slice(0,i).join(" "), b = w.slice(i).join(" "); const m = Math.max(fit(a), fit(b)); if(!best || m < best[0]) best = [m,[a,b]]; }
+    lines = best[1];
+  }
+  const widest = () => Math.max(...lines.map(fit));
+  while(fs > 30 && (widest() > 700 || fs*lines.length*1.05 > 250)) fs -= 4;
+  x.font = `600 ${fs}px "Sora",sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+  const g = x.createLinearGradient(0,0,750,316); g.addColorStop(0,"#F7DC8E"); g.addColorStop(.5,"#E4B95C"); g.addColorStop(1,"#C38B2A"); x.fillStyle = g;
+  const lh = fs*1.05, top = 140 - (lines.length-1)*lh/2;
+  lines.forEach((l,i)=>x.fillText(l, 375, top + i*lh));
+  x.fillRect(150, 268, 450, 3);
+  const url = c.toDataURL("image/png");
+  const img = document.querySelector("img.wm"); if(img) img.src = url;
+  $("wmNeon").style.setProperty("--wm", `url("${url}")`);
+}
+if(PLAY){
+  document.title = "Glass Calc";
+  const br = document.querySelector(".brand"); if(br) br.innerHTML = `<b>GLASS</b><span>Calc</span>`;
+  drawWatermark();
+}
+
+/* ---------- paywall + settings sheet ---------- */
+const FEATURES = [
+  ["scan", "Bill scanner", "Snap a bill, even handwritten. Every line read and totalled."],
+  ["pay", "UPI QR for any total", "Amount filled in, several accounts, full screen, share card."],
+  ["recv", "Payment received ✓", "Mark it paid and keep the payment screenshot as proof."],
+  ["log", "Payments record", "Every payment, by QR and month, all year. Export to Excel."],
+  ["pdf", "Day summary PDF", "Send each QR holder their payments and total, to any app."],
+  ["tgt", "Amount to collect", "Set a target on a QR and see what's still pending."]
+];
+const WHY = { scan:"The bill scanner is part of Pro.", pay:"UPI QR and payment tracking are part of Pro.", "":"" };
+const PV2 = { view:"paywall", why:"", plan:"yearly" };
+const period = p => ({P1M:"month",P3M:"3 months",P6M:"6 months",P1Y:"year",P1W:"week"})[p] || "";
+const trialDays = p => { const m = /^P(\d+)([DW])$/.exec(p||""); return m ? (+m[1]) * (m[2]==="W" ? 7 : 1) : 0; };
+function plansShown(){
+  if(PRO.plans && PRO.plans.length) return PRO.plans;
+  if(window.NRRL && NRRL.buyPro) return [];   // in the app, wait for Google Play's prices
+  return [{plan:"yearly",price:"₹399",micros:399e6,period:"P1Y",trial:"P7D"},{plan:"monthly",price:"₹49",micros:49e6,period:"P1M",trial:"P7D"}];   // browser preview
+}
+function renderPro(){
+  const B = $("proBody");
+  $("proTitle").textContent = PV2.view==="settings" ? APP_NAME : "Glass Calc Pro";
+  if(PV2.view==="settings"){
+    B.innerHTML = `<form class="pform" id="shopF" novalidate>
+        <label>Your shop's name (shown behind the numbers and on QR cards and PDFs)<input id="shopIn" maxlength="28" placeholder="e.g. Sharma General Store" value="${pEsc(shopName())}"></label>
+        <div class="acts3"><button type="submit" class="txt-btn solid">Save name</button></div></form>
+      <div class="pro-status${isPro()?" on":""}"><b>${isPro() ? "Pro is active ✓" : "Free plan"}</b><span>${isPro() ? "Scanner, UPI QR and payments are unlocked." : "Calculator, GST, margin, discount, currency and measure are free."}</span></div>
+      ${isPro() ? `<button type="button" class="big-btn" data-pro="manage">Manage subscription</button>` : `<button type="button" class="big-btn gold" data-pro="paywall">See Pro</button>`}
+      <button type="button" class="big-btn" data-pro="restore">Restore purchase</button>
+      <p class="phint" style="margin:0">Tap GLASS at the top to switch Neon / Gold. Press and hold it to open this page.</p>`;
+    return;
+  }
+  const plans = plansShown(), sel = plans.find(p=>p.plan===PV2.plan) || plans[0];
+  const mo = plans.find(p=>p.period==="P1M"), yr = plans.find(p=>p.period==="P1Y");
+  const save = mo && yr && mo.micros ? Math.round((1 - yr.micros/(mo.micros*12))*100) : 0;
+  const td = sel ? trialDays(sel.trial) : 0;
+  B.innerHTML = `${PV2.why ? `<div class="pro-why">${PV2.why}</div>` : ""}
+    <div class="pro-feats">${FEATURES.map(([k,t,d])=>`<div class="pf"><i class="pi-${k}"></i><span><b>${t}</b><small>${d}</small></span></div>`).join("")}</div>
+    <div class="pro-plans">${plans.length ? plans.map(p=>`<button type="button" class="pplan" data-plan="${pEsc(p.plan)}" aria-pressed="${sel && p.plan===sel.plan}">
+        <span class="pp-top"><b>${p.period==="P1Y" ? "Yearly" : p.period==="P1M" ? "Monthly" : pEsc(p.plan)}</b>${p.period==="P1Y" && save>0 ? `<em>Save ${save}%</em>` : ""}</span>
+        <span class="pp-price">${pEsc(p.price||"")}<small>/${period(p.period)}</small></span>
+        <small>${trialDays(p.trial) ? trialDays(p.trial)+"-day free trial" : "&nbsp;"}</small></button>`).join("")
+      : `<div class="phint" style="grid-column:1/-1;text-align:center">${PRO.error ? pEsc(PRO.error) : "Loading prices from Google Play…"}</div>`}</div>
+    <button type="button" class="big-btn gold" data-pro="buy" ${sel ? "" : "disabled"}>${td ? `Start ${td}-day free trial` : sel ? `Subscribe for ${pEsc(sel.price)}/${period(sel.period)}` : "Subscribe"}</button>
+    ${sel ? `<p class="phint" style="margin:0">${td ? `Free for ${td} days, then ${pEsc(sel.price)}/${period(sel.period)}. ` : ""}Renews automatically. Cancel anytime in Google Play.</p>` : ""}
+    ${PRO.error && plans.length ? `<p class="phint" style="margin:0;color:var(--bad)">${pEsc(PRO.error)}</p>` : ""}
+    <div class="duo"><button type="button" class="big-btn" data-pro="restore">Restore purchase</button><button type="button" class="big-btn" data-pro="later">Not now</button></div>`;
+}
+function openPro(view, why){
+  PV2.view = view; PV2.why = WHY[why] || ""; renderPro(); openSheet($("proScrim"));
+  if(window.NRRL && NRRL.restorePro && view==="paywall"){ try{ NRRL.restorePro(); }catch(e){} }
+}
+function closePro(){ shutSheet($("proScrim")); }
+window.__paywall = f => { if(!isPro()) openPro("paywall", f||""); };
+window.__proUpdate = s => {
+  const was = isPro(); PRO = s || PRO;
+  if(isOpen($("proScrim"))) renderPro();
+  if(!was && isPro()){ closePro(); toast("Pro is on. Thank you!"); buzz(); }
+};
+$("closePro").addEventListener("click", closePro);
+$("proScrim").addEventListener("click", e=>{
+  if(e.target.id==="proScrim"){ closePro(); return; }
+  const pl = e.target.closest("[data-plan]"); if(pl){ PV2.plan = pl.dataset.plan; buzz(); renderPro(); return; }
+  const b = e.target.closest("[data-pro]"); if(!b) return;
+  const a = b.dataset.pro;
+  if(a==="later") return closePro();
+  if(a==="paywall"){ PV2.view = "paywall"; return renderPro(); }
+  if(a==="restore"){ if(window.NRRL && NRRL.restorePro){ NRRL.restorePro(); toast("Checking Google Play…"); } else toast("Restore works in the app"); return; }
+  if(a==="manage"){ if(window.NRRL && NRRL.managePro) NRRL.managePro(); return; }
+  if(a==="buy"){ const sel = plansShown().find(p=>p.plan===PV2.plan) || plansShown()[0]; if(!sel) return;
+    if(window.NRRL && NRRL.buyPro){ NRRL.buyPro(sel.plan); buzz(); } else toast("Subscribing works in the app"); }
+});
+$("proScrim").addEventListener("submit", e=>{
+  e.preventDefault(); if(e.target.id!=="shopF") return;
+  try{ localStorage.setItem("shop-name", $("shopIn").value.trim()); }catch(_){}
+  $("shopIn").blur(); drawWatermark(); toast("Shop name saved"); buzz();
+});
+/* Pro features ask for the subscription first */
+document.addEventListener("click", e=>{
+  if(isPro()) return;
+  const g = e.target.closest && e.target.closest("#scanBtn,#quickBtn,#payBtn");
+  if(!g) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  openPro("paywall", g.id==="payBtn" ? "pay" : "scan");
+}, true);
+/* Play edition: press and hold the name for settings; first launch asks for the shop's name */
+if(PLAY){
+  const br = document.querySelector(".brand"); let ht = 0, held = false;
+  br.addEventListener("pointerdown", ()=>{ held = false; ht = setTimeout(()=>{ held = true; buzz(); openPro("settings"); }, 550); });
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>br.addEventListener(ev, ()=>clearTimeout(ht)));
+  br.addEventListener("click", e=>{ if(held){ e.stopImmediatePropagation(); held = false; } }, true);
+  let asked = false; try{ asked = localStorage.getItem("shop-asked")==="1"; }catch(e){}
+  if(!asked && !shopName()) setTimeout(()=>{ try{ localStorage.setItem("shop-asked","1"); }catch(e){} openPro("settings"); }, 900);
+}
 
 render();
 /* re-fit once the bundled fonts are in, and when the screen size changes */

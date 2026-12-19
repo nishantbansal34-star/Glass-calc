@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private static final int REQ_CAMERA = 41, REQ_GALLERY = 42;
     private File pendingPhoto;   // where the camera app saves the receipt photo
+    private Pro pro;             // Play edition: Pro subscription; NRRL edition: always unlocked
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -71,6 +72,10 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(true);
 
         web.addJavascriptInterface(new Bridge(), "NRRL");
+        pro = new Pro(this, json -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.__proUpdate&&window.__proUpdate(" + json + ")", null);
+        }));
+        pro.start();
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -172,6 +177,10 @@ public class MainActivity extends Activity {
     private boolean quick = false;
 
     private void startScan(String source) {
+        if (!pro.isPro()) {   // the scanner is a Pro feature in the Play edition
+            if (web != null) web.evaluateJavascript("window.__paywall&&window.__paywall('scan')", null);
+            return;
+        }
         quick = "quick".equals(source);
         if (quick) source = "camera";
         try {
@@ -181,7 +190,7 @@ public class MainActivity extends Activity {
                 File[] old = dir.listFiles();
                 if (old != null) for (File f : old) if (f.getName().startsWith("receipt-")) f.delete();
                 pendingPhoto = new File(dir, "receipt-" + System.currentTimeMillis() + ".jpg");
-                Uri out = FileProvider.getUriForFile(this, "com.nishant.nrrlcalc.files", pendingPhoto);
+                Uri out = FileProvider.getUriForFile(this, getPackageName() + ".files", pendingPhoto);
                 Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                 i.putExtra(MediaStore.EXTRA_OUTPUT, out);
                 i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -252,7 +261,7 @@ public class MainActivity extends Activity {
                 File dir = new File(getCacheDir(), "scans");
                 if (!dir.exists()) dir.mkdirs();
                 pendingPhoto = new File(dir, "proof-tmp.jpg");
-                Uri out = FileProvider.getUriForFile(this, "com.nishant.nrrlcalc.files", pendingPhoto);
+                Uri out = FileProvider.getUriForFile(this, getPackageName() + ".files", pendingPhoto);
                 Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
                 i.putExtra(MediaStore.EXTRA_OUTPUT, out);
                 i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
@@ -331,7 +340,7 @@ public class MainActivity extends Activity {
             android.content.ContentValues v = new android.content.ContentValues();
             v.put(MediaStore.Images.Media.DISPLAY_NAME, name + ".jpg");
             v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-            v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/NRRL Payments");
+            v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/" + ("play".equals(getString(R.string.edition)) ? "Glass Calc Payments" : "NRRL Payments"));
             Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
             if (u == null) return false;
             try (java.io.OutputStream os = getContentResolver().openOutputStream(u); java.io.FileInputStream in = new java.io.FileInputStream(f)) {
@@ -344,7 +353,7 @@ public class MainActivity extends Activity {
 
     /** share a file; with a phone number, open that person's WhatsApp chat directly (falls back to the share sheet) */
     private void sendFile(File f, String mime, String text, String phone) {
-        Uri uri = FileProvider.getUriForFile(this, "com.nishant.nrrlcalc.files", f);
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", f);
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType(mime);
         i.putExtra(Intent.EXTRA_STREAM, uri);
@@ -384,7 +393,7 @@ public class MainActivity extends Activity {
         c.drawRect(0, 0, W, 118, band);
         c.drawRect(0, 118, W, 121, gold);
         t.setColor(0xFFE4B95C); t.setTextSize(11); t.setLetterSpacing(0.2f); t.setFakeBoldText(true);
-        c.drawText("NRRL · PAYMENTS RECEIVED", M, 34, t);
+        c.drawText(ell(d.optString("brand", "NRRL") + " · PAYMENTS RECEIVED", t, W - 2 * M), M, 34, t);
         t.setLetterSpacing(0); t.setColor(0xFFFFFFFF); t.setTextSize(22);
         c.drawText(ell(d.optString("holder"), t, W - 2 * M), M, 64, t);
         t.setFakeBoldText(false); t.setTextSize(11.5f); t.setColor(0xFFBFB9AE);
@@ -554,10 +563,12 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        if (pro != null) pro.refresh();   // a subscription may have started, renewed or ended
     }
 
     @Override
     protected void onDestroy() {
+        if (pro != null) pro.end();
         if (web != null) {
             web.destroy();
             web = null;
@@ -625,6 +636,23 @@ public class MainActivity extends Activity {
             });
         }
 
+        /** "play" (Glass Calc on Google Play) or "nrrl" (NRRL Calc) */
+        @JavascriptInterface
+        public String edition() { return getString(R.string.edition); }
+
+        /** Pro subscription state and plans as JSON */
+        @JavascriptInterface
+        public String proState() { return pro.state(); }
+
+        @JavascriptInterface
+        public void buyPro(String plan) { pro.buy(plan); }
+
+        @JavascriptInterface
+        public void restorePro() { runOnUiThread(() -> pro.refresh()); }
+
+        @JavascriptInterface
+        public void managePro() { runOnUiThread(() -> pro.manage()); }
+
         /** Pay: attach a payment screenshot. source = "camera" or "gallery"; label names the gallery copy */
         @JavascriptInterface
         public void proofPhoto(final String source, final String label) { runOnUiThread(() -> startProof(source, label)); }
@@ -677,7 +705,7 @@ public class MainActivity extends Activity {
                 try (FileOutputStream out = new FileOutputStream(f)) { out.write(text.getBytes("UTF-8")); }
                 runOnUiThread(() -> {
                     try {
-                        Uri uri = FileProvider.getUriForFile(MainActivity.this, "com.nishant.nrrlcalc.files", f);
+                        Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
                         Intent i = new Intent(Intent.ACTION_SEND);
                         i.setType(mime);
                         i.putExtra(Intent.EXTRA_STREAM, uri);
@@ -722,7 +750,7 @@ public class MainActivity extends Activity {
                 try (FileOutputStream out = new FileOutputStream(f)) { out.write(bytes); }
                 runOnUiThread(() -> {
                     try {
-                        Uri uri = FileProvider.getUriForFile(MainActivity.this, "com.nishant.nrrlcalc.files", f);
+                        Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
                         Intent i = new Intent(Intent.ACTION_SEND);
                         i.setType("image/jpeg");
                         i.putExtra(Intent.EXTRA_STREAM, uri);

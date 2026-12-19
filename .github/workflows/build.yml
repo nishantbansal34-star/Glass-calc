@@ -20,9 +20,9 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - name: Build APK
-        run: gradle :app:assembleRelease --no-daemon --stacktrace
+        run: gradle :app:assembleNrrlRelease --no-daemon --stacktrace
       - name: Name APK
-        run: cp app/build/outputs/apk/release/app-release.apk NRRL-Calc-${{ github.run_number }}.apk
+        run: cp app/build/outputs/apk/nrrl/release/app-nrrl-release.apk NRRL-Calc-${{ github.run_number }}.apk
       - name: Upload key
         if: env.HAS_KEY == 'true'
         env:
@@ -33,9 +33,10 @@ jobs:
       - name: Build Play bundle
         env:
           PLAY_STORE_PASSWORD: ${{ secrets.PLAY_STORE_PASSWORD }}
-        run: gradle -Pplay :app:bundleRelease --no-daemon --stacktrace
+          PLAY_KEY_ALIAS: ${{ secrets.PLAY_KEY_ALIAS }}
+        run: gradle :app:bundlePlayRelease --no-daemon --stacktrace
       - name: Name bundle
-        run: cp app/build/outputs/bundle/release/app-release.aab GlassCalc-play-${{ github.run_number }}${{ env.HAS_KEY == 'true' && '' || '-UNSIGNED' }}.aab
+        run: cp app/build/outputs/bundle/playRelease/app-play-release.aab GlassCalc-play-${{ github.run_number }}${{ env.HAS_KEY == 'true' && '' || '-UNSIGNED' }}.aab
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
